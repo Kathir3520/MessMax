@@ -1,14 +1,16 @@
 # MessMax
 
-A diet and meal-planning tool that computes a student's calorie/protein targets and generates an optimal hostel mess meal plan using Linear Programming. Developed as a course project for **BAMAT209 – Mathematical Foundations for Computation**, VIT Chennai.
+Most college hostels run several messes, each serving a fixed menu for the day — but a student training for a fitness goal has no way of knowing which combination of items on that menu will actually meet his calorie and protein target. MessMax solves exactly this problem: using a real sample of VIT Chennai's hostel mess menu data, it models each day's menu as a **Linear Programming Problem (LPP)** and computes the exact combination and quantity of food items that gets him to his calorie and protein target from what is actually being served that day.
+
+Developed as a course project for **BAMAT209 – Mathematical Foundations for Computation**, VIT Chennai.
 
 ## What It Does
 
 Given a student's age, height, weight, activity level, and goal (bulking or cutting), MessMax:
 
-1. Computes daily calorie and protein targets using the Mifflin-St Jeor equation.
-2. Solves a Linear Programming model over the week's actual hostel mess menus to generate the meal plan that best meets those targets — minimizing total food intake for bulking, maximizing protein for cutting.
-3. Compares messes and days, and recommends the best option.
+1. Computes his daily calorie and protein targets using the Mifflin-St Jeor equation.
+2. Takes that day's actual menu at a given mess and solves it as an LPP — determining how much of each item he should eat to best meet his target (minimizing total food intake for bulking, maximizing protein for cutting), within realistic serving limits and appetite caps per meal.
+3. Repeats this across every mess and every day of the week, then recommends the one that serves him best.
 
 ## Features
 
