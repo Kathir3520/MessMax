@@ -1,0 +1,50 @@
+# MessMax
+
+A diet and meal-planning tool that computes a student's calorie/protein targets and generates an optimal hostel mess meal plan using Linear Programming. Developed as a course project for **BAMAT209 – Mathematical Foundations for Computation**, VIT Chennai.
+
+## What It Does
+
+Given a student's age, height, weight, activity level, and goal (bulking or cutting), MessMax:
+
+1. Computes daily calorie and protein targets using the Mifflin-St Jeor equation.
+2. Solves a Linear Programming model over the week's actual hostel mess menus to generate the meal plan that best meets those targets — minimizing total food intake for bulking, maximizing protein for cutting.
+3. Compares messes and days, and recommends the best option.
+
+## Contents
+
+| File | Description |
+|---|---|
+| `index.html` | Self-contained web app — open directly in a browser, no install required |
+| `messmax_core.py` | Mess menu data and the LP/MILP optimization models (built with SciPy) |
+| `messmax.py` | Command-line version — enter your details, get a meal plan |
+| `messmax_proof.py` | Verifies the LP solutions against the graphical method and a Big-M simplex implementation |
+
+## Running
+
+**Web app**
+Open `index.html` in any browser. No build step or server needed.
+
+**Python version**
+```bash
+pip install -r requirements.txt
+python messmax.py
+```
+
+## Method
+
+- **Targets:** BMR (Mifflin-St Jeor) → TDEE → calorie and protein goals.
+- **Optimization:** two Linear Programming models — bulking minimizes total food weight, cutting maximizes protein — subject to per-item serving limits, per-meal appetite caps, and minimum meal sizes.
+- **Validation:** solutions are cross-checked across the graphical method, a Big-M simplex implementation, and SciPy's solver in `messmax_proof.py`.
+
+## Team
+
+| Name | Register Number |
+|---|---|
+| M Kathiravan | 25BLC1255 |
+| V S Prathyush | 25BLC1352 |
+| Raghav P | 25BLC1101 |
+| Irfan Ali A | 25BLC1103 |
+
+## Disclaimer
+
+This is an educational project and a planning aid. It is not medical or nutritional advice.

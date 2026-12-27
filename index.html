@@ -1,0 +1,1224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MESSMAX — Mess meal planner</title>
+<meta name="description" content="MESSMAX: a Linear Programming mess meal planner for VIT Chennai hostel students. BAMAT209 mini project.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --frame:#133a10; --forest:#133a10; --mint:#f1fcef; --paper:#ffffff;
+  --leaf:#b4e6b1; --leaf-d:#8fd18b; --orange:#e8702a; --orange-d:#cf5f1d;
+  --ink:#133a10; --muted:#4d6b4a; --rule:#cfe8cc;
+  --err:#b3261e; --ok:#1c6b2a; --warn:#a24b00;
+  --font-head:"Inter Tight","Helvetica Neue",Arial,sans-serif;
+  --font-body:"Inter","Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--frame); font-family:var(--font-body); color:var(--ink);
+  font-size:16px; line-height:1.55; -webkit-font-smoothing:antialiased;
+}
+[hidden]{display:none!important;}
+img,svg{display:block; max-width:100%;}
+a{color:inherit; text-decoration:none;}
+button{font-family:inherit; cursor:pointer;}
+:focus-visible{outline:3px solid var(--orange); outline-offset:2px;}
+.sheet{
+  max-width:1440px; margin:0 auto; background:var(--mint);
+  border-radius:28px; overflow:hidden; padding:12px;
+}
+.pad{ padding-left:clamp(16px,4vw,56px); padding-right:clamp(16px,4vw,56px); }
+.tnum{ font-variant-numeric: tabular-nums; }
+h1,h2,h3,h4{ font-family:var(--font-head); font-weight:600; letter-spacing:-0.035em; text-wrap:balance; margin:0; }
+p{ margin:0; }
+
+/* ============ HEADER ============ */
+header.site{ padding-top:22px; padding-bottom:18px; }
+.header-grid{
+  display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:12px;
+}
+.brand{ display:flex; align-items:center; gap:10px; font-family:var(--font-head); font-weight:600; font-size:1.9rem; color:var(--ink); }
+.brand svg{ width:34px; height:34px; color:var(--orange); }
+nav.primary{ display:flex; gap:28px; justify-self:center; flex-wrap:wrap; justify-content:center; }
+nav.primary a{ font-weight:500; color:var(--ink); padding:6px 2px; }
+nav.primary a[aria-current="page"]{ font-weight:700; }
+.header-right{ display:flex; align-items:center; gap:10px; justify-self:end; }
+.vit-pill{
+  background:#fff; border-radius:999px; padding:8px 18px; display:flex; align-items:center; gap:8px;
+  font-weight:700; font-size:.82rem; color:var(--ink); border:1px solid var(--rule);
+}
+.ring-btn{
+  width:56px; height:56px; border-radius:999px; background:var(--orange); color:#fff; border:none;
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+}
+.ring-btn svg{ width:22px; height:22px; }
+@media (max-width:980px){
+  .header-grid{ grid-template-columns:1fr auto; }
+  nav.primary{ grid-column:1/-1; order:3; margin-top:10px; }
+}
+@media (max-width:520px){ .ring-btn{ display:none; } }
+
+/* ============ BUTTONS ============ */
+.btn-orange{
+  display:inline-flex; align-items:center; gap:14px; background:var(--orange); color:#fff;
+  border-radius:999px; min-height:60px; padding:8px 8px 8px 30px; font-weight:700; font-size:1rem;
+  border:none; transition:background .15s ease;
+}
+.btn-orange:hover{ background:var(--orange-d); }
+.btn-orange .circ{
+  width:44px; height:44px; border-radius:999px; background:#fff; color:var(--orange);
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+}
+.btn-orange .circ svg{ width:18px; height:18px; }
+.btn-ghost{
+  display:inline-flex; align-items:center; gap:10px; background:transparent; color:var(--ink);
+  border:2px solid var(--forest); border-radius:999px; min-height:52px; padding:6px 24px; font-weight:600;
+}
+
+/* ============ HOME ============ */
+.hero{ padding-top:10px; padding-bottom:6px; position:relative; }
+.hero-grid{ display:grid; grid-template-columns:1fr 1.55fr 1fr; gap:18px; align-items:start; }
+.hero h1{ font-size:clamp(3rem,8.6vw,8.2rem); font-weight:500; letter-spacing:-0.06em; line-height:.9; color:var(--ink); text-align:center; }
+.float-card-left{ padding-top:26px; }
+.float-card-left figure{ margin:0; position:relative; width:220px; }
+.float-card-left figcaption{ margin-top:10px; font-size:.86rem; color:var(--muted); }
+.float-card-left .cap-strong{ color:var(--ink); font-weight:700; }
+.plate-wrap{ position:relative; }
+.plate-arrow{
+  position:absolute; right:2px; bottom:-14px; width:68px; height:68px; border-radius:999px;
+  background:var(--forest); color:#fff; display:flex; align-items:center; justify-content:center;
+}
+.plate-arrow svg{ width:24px; height:24px; }
+
+.float-card-right{ padding-top:26px; justify-self:end; }
+.fcr-card{ background:var(--paper); border-radius:22px; padding:14px; width:240px; box-shadow:0 10px 30px rgba(19,58,16,.08); }
+.fcr-pic{ background:var(--leaf); border-radius:16px; position:relative; height:190px; display:flex; align-items:center; justify-content:center; overflow:visible; }
+.fcr-play{
+  position:absolute; left:50%; bottom:-20px; transform:translateX(-50%); width:62px; height:62px;
+  border-radius:999px; background:var(--forest); color:#fff; display:flex; align-items:center; justify-content:center;
+}
+.fcr-play svg{ width:22px; height:22px; }
+.fcr-cap{ margin-top:24px; font-size:.86rem; color:var(--muted); text-align:center; }
+
+/* animated progress ring (replaces the old card figure) */
+.progress-ring-wrap{ position:relative; width:84px; height:84px; }
+.progress-ring-wrap svg{ width:84px; height:84px; transform:rotate(-90deg); }
+.progress-ring-bg{ fill:none; stroke:rgba(19,58,16,.15); stroke-width:8; }
+.progress-ring-fg{ fill:none; stroke:var(--forest); stroke-width:8; stroke-linecap:round; stroke-dasharray:226; stroke-dashoffset:226; animation:ringFill 3.2s ease-in-out infinite; }
+@keyframes ringFill{ 0%{ stroke-dashoffset:226; } 55%{ stroke-dashoffset:0; } 85%{ stroke-dashoffset:0; } 100%{ stroke-dashoffset:226; } }
+.progress-ring-check{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; opacity:0; transform:scale(.6); animation:ringCheck 3.2s ease-in-out infinite; }
+@keyframes ringCheck{ 0%,50%{ opacity:0; transform:scale(.6); } 62%,82%{ opacity:1; transform:scale(1); } 95%,100%{ opacity:0; transform:scale(.6); } }
+
+.strip{ display:grid; grid-template-columns:1fr 1.3fr 1fr; gap:0; margin-top:28px; }
+.panel{ border-radius:22px; padding:24px 18px 26px; min-height:220px; }
+.panel.leaf{ background:var(--leaf); }
+.panel.dark{ background:var(--forest); color:#fff; }
+.panel-icon{ display:flex; align-items:center; justify-content:center; height:56px; margin-bottom:14px; }
+.big-num{ font-family:var(--font-head); font-size:4.4rem; font-weight:600; letter-spacing:-0.04em; color:var(--ink); }
+.badge-check{
+  width:38px; height:38px; border-radius:999px; background:var(--forest); color:#fff;
+  display:flex; align-items:center; justify-content:center; margin-top:8px;
+}
+.badge-check svg{ width:18px; height:18px; }
+.panel-cap{ margin-top:10px; font-size:.86rem; color:var(--muted); max-width:220px; }
+.panel.dark .panel-cap{ color:#cfe3cc; }
+.panel-head{ color:#fff; font-family:var(--font-head); font-weight:600; font-size:1.5rem; letter-spacing:-0.03em; line-height:1.05; margin-bottom:16px; }
+.star-orange{ color:var(--orange); width:44px; height:44px; margin-top:8px; }
+
+/* equalizer bars (left panel) */
+.eq-bars{ display:flex; align-items:flex-end; gap:7px; height:48px; }
+.eq-bars span{ display:block; width:9px; border-radius:4px; background:var(--forest); height:14px; animation:eqBounce 1.3s ease-in-out infinite; }
+.eq-bars span:nth-child(1){ animation-delay:0s; }
+.eq-bars span:nth-child(2){ animation-delay:.16s; }
+.eq-bars span:nth-child(3){ animation-delay:.32s; }
+.eq-bars span:nth-child(4){ animation-delay:.48s; }
+.eq-bars span:nth-child(5){ animation-delay:.64s; }
+@keyframes eqBounce{ 0%,100%{ height:14px; } 50%{ height:48px; } }
+
+/* spinning dumbbell (center panel) */
+.dumbbell-icon{ width:52px; height:52px; color:#fff; animation:dumbbellSpin 2.6s ease-in-out infinite; transform-origin:50% 50%; }
+@keyframes dumbbellSpin{ 0%,100%{ transform:rotate(-16deg); } 50%{ transform:rotate(16deg) scale(1.08); } }
+
+/* plate + cutlery (right panel) */
+.plate-icon{ width:150px; height:auto; }
+
+footer.site{ display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:30px 0 22px; font-size:.82rem; color:var(--muted); }
+
+@media (max-width:980px){
+  .hero-grid{ grid-template-columns:1fr; }
+  .float-card-left, .float-card-right{ display:none; }
+  .strip{ grid-template-columns:1fr; gap:20px; }
+}
+
+/* ============ PLANNER ============ */
+.page-head{ padding:40px 0 10px; }
+.page-head h2{ font-size:clamp(2.6rem,6vw,5rem); font-weight:500; }
+.page-head p{ color:var(--muted); margin-top:10px; max-width:640px; }
+
+.card{ background:var(--paper); border-radius:28px; padding:clamp(20px,3vw,36px); margin:22px 0; }
+.form-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:18px 20px; }
+@media (max-width:980px){ .form-grid{ grid-template-columns:repeat(2,1fr); } }
+@media (max-width:520px){ .form-grid{ grid-template-columns:1fr; } }
+.field{ display:flex; flex-direction:column; gap:6px; }
+.field label{ font-size:.82rem; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.03em; }
+.field input, .field select{
+  font-family:inherit; font-size:1rem; padding:12px 14px; border-radius:12px; border:1.5px solid var(--rule);
+  background:var(--mint); color:var(--ink);
+}
+.field input:focus, .field select:focus{ border-color:var(--orange); }
+.seg{ display:flex; gap:8px; }
+.seg label{ flex:1; }
+.seg input{ position:absolute; opacity:0; pointer-events:none; }
+.seg .opt{
+  display:block; text-align:center; padding:12px 10px; border-radius:999px; border:1.5px solid var(--rule);
+  font-weight:600; font-size:.92rem; background:var(--mint); color:var(--ink); cursor:pointer;
+}
+.seg input:checked + .opt{ background:var(--orange); color:#fff; border-color:var(--orange); }
+.seg input:disabled + .opt{ opacity:.4; cursor:not-allowed; }
+.hint{ font-size:.8rem; color:var(--warn); margin-top:2px; }
+.form-actions{ margin-top:22px; display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+.err-msg{ color:var(--err); font-weight:600; font-size:.92rem; }
+
+.method-grid{ display:grid; grid-template-columns:1fr 1fr; gap:30px; }
+@media (max-width:860px){ .method-grid{ grid-template-columns:1fr; } }
+.method-grid h3{ font-size:1.3rem; margin-bottom:10px; }
+.method-grid ul{ margin:10px 0; padding-left:20px; }
+.method-grid li{ margin-bottom:6px; }
+.mini-table{ width:100%; border-collapse:collapse; margin:12px 0; font-size:.9rem; }
+.mini-table th,.mini-table td{ padding:8px 10px; border:1px solid var(--rule); text-align:left; }
+.mini-table th{ background:var(--mint); text-transform:uppercase; font-size:.72rem; color:var(--muted); }
+.method-note{ color:var(--muted); font-size:.84rem; margin-top:18px; border-top:1px solid var(--rule); padding-top:16px; }
+
+.team-table{ width:100%; border-collapse:collapse; margin-top:16px; }
+.team-table th,.team-table td{ padding:10px 12px; border:1px solid var(--rule); text-align:left; }
+.team-table th{ background:var(--mint); text-transform:uppercase; font-size:.72rem; color:var(--muted); }
+
+/* ============ RESULTS ============ */
+.results-head{ padding:36px 0 6px; display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:14px; }
+.results-head .sub{ color:var(--muted); margin-top:8px; }
+.table-wrap{ border:2px solid var(--rule); border-radius:14px; overflow-x:auto; margin:14px 0; }
+table.data{ width:100%; border-collapse:collapse; min-width:480px; }
+table.data th, table.data td{ padding:10px 14px; text-align:left; border-bottom:1px solid var(--rule); }
+table.data th{ background:var(--mint); text-transform:uppercase; font-size:.72rem; color:var(--muted); letter-spacing:.03em; }
+table.data tr.subhead td{ background:var(--leaf); font-weight:700; }
+table.data tr.mealtotal td{ font-weight:700; background:#f7fdf6; }
+table.data tr.daytotal td{ font-weight:700; background:var(--leaf-d); }
+table.data td.num, table.data th.num{ text-align:right; font-variant-numeric:tabular-nums; }
+table.data tr.best td{ background:#fff3ea; }
+
+.stat-row{ display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin:18px 0; }
+@media (max-width:760px){ .stat-row{ grid-template-columns:repeat(2,1fr); } }
+.stat-box{ background:var(--mint); border-radius:16px; padding:16px 18px; }
+.stat-box .lbl{ font-size:.76rem; text-transform:uppercase; color:var(--muted); font-weight:700; letter-spacing:.02em; }
+.stat-box .val{ font-size:1.5rem; font-weight:700; font-family:var(--font-head); margin-top:4px; }
+.stat-box .sub{ font-size:.78rem; color:var(--muted); margin-top:2px; }
+
+.verdict{ margin-top:14px; padding:14px 16px; border-radius:12px; background:var(--mint); font-weight:600; }
+.verdict.ok{ color:var(--ok); } .verdict.warn{ color:var(--warn); }
+
+.status-met{ color:var(--ok); font-weight:700; }
+.status-no{ color:var(--err); font-weight:700; }
+.best-pill{ display:inline-block; background:var(--orange); color:#fff; font-size:.68rem; font-weight:700; padding:3px 10px; border-radius:999px; margin-left:6px; letter-spacing:.03em; }
+
+.side-mess{ display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+@media (max-width:760px){ .side-mess{ grid-template-columns:1fr; } }
+.side-mess h4{ font-size:1.05rem; margin-bottom:8px; }
+.side-meal{ margin-bottom:12px; }
+.side-meal .mname{ font-weight:700; font-size:.88rem; margin-bottom:2px; }
+.side-meal ul{ margin:0; padding-left:18px; font-size:.88rem; }
+.side-meal .mstat{ font-size:.78rem; color:var(--muted); }
+.side-daytotal{ font-weight:700; border-top:1px solid var(--rule); padding-top:8px; margin-top:8px; }
+
+.final-panel{ background:var(--forest); color:#fff; border-radius:28px; padding:clamp(24px,4vw,44px); margin:22px 0; }
+.final-panel .label{ font-size:.78rem; text-transform:uppercase; letter-spacing:.08em; color:#bfe0bc; font-weight:700; }
+.final-panel .headline{ font-family:var(--font-head); font-size:clamp(1.6rem,3.4vw,2.6rem); font-weight:600; letter-spacing:-0.03em; margin-top:10px; }
+.final-panel .expl{ margin-top:12px; color:#dff0dc; }
+.final-panel .stat-row .stat-box{ background:rgba(255,255,255,.1); }
+.final-panel .stat-row .lbl{ color:#bfe0bc; }
+.final-panel .stat-row .val, .final-panel .stat-row .sub{ color:#fff; }
+.final-panel .note{ margin-top:14px; color:#dff0dc; font-size:.9rem; }
+.final-panel .closer{ margin-top:10px; color:#bfe0bc; font-size:.86rem; }
+
+.why-list{ padding-left:20px; }
+.why-list li{ margin-bottom:8px; }
+
+/* ============ MATH SHOWDOWN ============ */
+.plan-head-row{ display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; margin-bottom:4px; }
+.math-trigger{ min-height:44px; padding:6px 20px 6px 16px; font-size:.86rem; gap:8px; }
+.math-trigger-icon{ font-family:var(--font-head); font-style:italic; font-weight:700; color:var(--orange); }
+
+.math-overlay{
+  position:fixed; inset:0; z-index:200; display:flex; align-items:center; justify-content:center;
+  background:rgba(10,26,8,0); padding:18px; transition:background .35s ease;
+}
+.math-overlay.show{ background:rgba(10,26,8,.62); }
+.math-overlay[hidden]{ display:none; }
+.math-panel{
+  background:var(--mint); border-radius:26px; width:min(640px, 100%); max-height:86vh; display:flex; flex-direction:column;
+  box-shadow:0 30px 70px rgba(0,0,0,.35);
+  opacity:0; transform:scale(.88) translateY(18px); transition:opacity .38s cubic-bezier(.2,.8,.2,1), transform .38s cubic-bezier(.2,.8,.2,1);
+}
+.math-overlay.show .math-panel{ opacity:1; transform:scale(1) translateY(0); }
+.math-overlay.hide .math-panel{ opacity:0; transform:scale(.92) translateY(10px); }
+.math-panel-head{ display:flex; align-items:center; justify-content:space-between; padding:18px 22px; border-bottom:1px solid var(--rule); flex-shrink:0; }
+.math-panel-head h3{ font-size:1.15rem; }
+.math-close{
+  width:36px; height:36px; border-radius:999px; border:none; background:var(--leaf); color:var(--forest);
+  display:flex; align-items:center; justify-content:center; font-size:1.1rem; flex-shrink:0;
+}
+.math-content{ padding:20px 22px 26px; overflow-y:auto; }
+
+.math-step{ opacity:0; transform:translateY(10px); transition:opacity .32s ease, transform .32s ease; margin-bottom:18px; padding-bottom:16px; border-bottom:1px dashed var(--rule); }
+.math-step:last-child{ border-bottom:none; }
+.math-step.in{ opacity:1; transform:translateY(0); }
+.math-step h4{ font-size:1rem; margin-bottom:8px; color:var(--ink); }
+.math-obj{ font-family:var(--font-head); font-size:1.05rem; }
+.math-sub{ color:var(--muted); font-size:.86rem; margin-top:4px; }
+
+.math-run{ font-size:.92rem; }
+.term-row{
+  display:grid; grid-template-columns:18px 1fr auto auto auto; gap:8px; align-items:center;
+  padding:5px 0; opacity:0; transform:translateX(-8px); transition:opacity .3s ease, transform .3s ease;
+}
+.term-row.in{ opacity:1; transform:translateX(0); }
+.term-sign{ font-weight:700; color:var(--orange); text-align:center; }
+.term-label{ color:var(--ink); }
+.term-expr{ color:var(--muted); font-size:.84rem; }
+.term-eq{ color:var(--muted); }
+.term-val{ font-weight:700; }
+.run-total{
+  margin-top:10px; padding-top:10px; border-top:1.5px solid var(--leaf-d); font-weight:700; font-size:1.05rem;
+  opacity:0; transform:translateY(6px); transition:opacity .3s ease, transform .3s ease;
+}
+.run-total.in{ opacity:1; transform:translateY(0); }
+.run-total.pulse{ animation:totalPulse .5s ease; }
+@keyframes totalPulse{ 0%{ color:var(--orange); } 100%{ color:var(--ink); } }
+
+.math-compare{ margin-top:10px; font-size:.92rem; opacity:0; transform:translateY(4px); transition:opacity .3s ease, transform .3s ease; }
+.math-compare.in{ opacity:1; transform:translateY(0); }
+
+.math-final{ text-align:center; padding:10px 0 4px; }
+.check-pop{
+  width:58px; height:58px; border-radius:999px; background:var(--forest); color:#fff; font-size:1.6rem;
+  display:flex; align-items:center; justify-content:center; margin:0 auto 12px; transform:scale(0);
+  animation:checkPop .5s cubic-bezier(.2,1.4,.5,1) forwards;
+}
+@keyframes checkPop{ to{ transform:scale(1); } }
+.math-final h4{ font-size:1.3rem; }
+.math-final p{ margin-top:6px; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="sheet">
+<header class="site pad">
+  <div class="header-grid">
+    <a class="brand" href="#home" aria-label="MESSMAX home">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="10" width="3" height="4" rx="1" fill="currentColor"/><rect x="19" y="10" width="3" height="4" rx="1" fill="currentColor"/><rect x="6" y="8" width="2.4" height="8" rx="1" fill="currentColor"/><rect x="15.6" y="8" width="2.4" height="8" rx="1" fill="currentColor"/><rect x="8" y="11" width="8" height="2" rx="1" fill="currentColor"/></svg>
+      <span>MessMax</span>
+    </a>
+    <nav class="primary" id="primaryNav">
+      <a href="#home" data-nav="home">Home</a>
+      <a href="#planner" data-nav="planner">Planner</a>
+      <a href="#method" data-nav="method">Method</a>
+      <a href="#team" data-nav="team">Team</a>
+    </nav>
+    <div class="header-right">
+      <span class="vit-pill">VIT Chennai</span>
+      <button class="ring-btn" type="button" aria-label="Notifications" tabindex="-1">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 3a5 5 0 0 0-5 5v3.3c0 .7-.25 1.37-.7 1.9L5 15.5h14l-1.3-2.3a3 3 0 0 1-.7-1.9V8a5 5 0 0 0-5-5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 18a2.5 2.5 0 0 0 5 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ======================= HOME VIEW ======================= -->
+<main id="view-home" class="pad">
+  <section class="hero">
+    <div class="hero-grid">
+      <div class="float-card-left">
+        <figure>
+          <div class="plate-wrap">
+            <svg viewBox="0 0 200 160" width="200" height="160">
+              <ellipse cx="100" cy="90" rx="92" ry="54" fill="#ffffff"/>
+              <ellipse cx="100" cy="90" rx="68" ry="40" fill="none" stroke="#e4ede0" stroke-width="2"/>
+              <ellipse cx="72" cy="82" rx="26" ry="16" fill="#e8702a"/>
+              <ellipse cx="128" cy="92" rx="22" ry="14" fill="#8fd18b"/>
+              <ellipse cx="96" cy="100" rx="18" ry="11" fill="#cf5f1d"/>
+              <circle cx="60" cy="100" r="7" fill="#b4e6b1"/>
+              <circle cx="140" cy="76" r="6" fill="#e8702a"/>
+            </svg>
+            <a class="plate-arrow" href="#planner" aria-label="Go to planner">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M7 17 17 7M9 7h8v8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+          </div>
+          <figcaption>Example bulking plate, Monday · <span class="cap-strong">110.6 g protein</span></figcaption>
+        </figure>
+      </div>
+
+      <h1>Every Meal<br>Your Gym<br>Goal Needs</h1>
+
+      <div class="float-card-right">
+        <div class="fcr-card">
+          <div class="fcr-pic">
+            <div class="progress-ring-wrap">
+              <svg viewBox="0 0 84 84">
+                <circle class="progress-ring-bg" cx="42" cy="42" r="36"/>
+                <circle class="progress-ring-fg" cx="42" cy="42" r="36"/>
+              </svg>
+              <div class="progress-ring-check">
+                <svg viewBox="0 0 24 24" fill="none" width="30" height="30"><path d="M5 12.5 10 17 19 7" stroke="var(--forest)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+            </div>
+            <a class="fcr-play" href="#method" aria-label="See how the plan is calculated">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M9 7v10l9-5Z" fill="currentColor"/></svg>
+            </a>
+          </div>
+          <p class="fcr-cap">See how the plan is calculated</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="strip">
+      <div>
+        <div class="panel leaf">
+          <div class="panel-icon">
+            <div class="eq-bars"><span></span><span></span><span></span><span></span><span></span></div>
+          </div>
+          <div class="big-num">15</div>
+          <div class="badge-check"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5 10 17 19 7" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <p class="panel-cap">Menu-days of Mayuri and JMB meals solved, Monday to Friday</p>
+        </div>
+      </div>
+
+      <div>
+        <div class="panel dark">
+          <div class="panel-icon">
+            <svg class="dumbbell-icon" viewBox="0 0 64 64" fill="none">
+              <rect x="4" y="26" width="8" height="12" rx="2" fill="currentColor"/>
+              <rect x="0" y="22" width="6" height="20" rx="2" fill="currentColor"/>
+              <rect x="14" y="30" width="36" height="4" rx="2" fill="currentColor"/>
+              <rect x="52" y="26" width="8" height="12" rx="2" fill="currentColor"/>
+              <rect x="58" y="22" width="6" height="20" rx="2" fill="currentColor"/>
+            </svg>
+          </div>
+          <div class="panel-head">Best meals<br>for your goal</div>
+          <a class="btn-orange" href="#planner"><span>Let's begin</span><span class="circ"><svg viewBox="0 0 24 24" fill="none"><path d="M7 17 17 7M9 7h8v8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+        </div>
+      </div>
+
+      <div>
+        <div class="panel leaf">
+          <div class="panel-icon">
+            <svg class="plate-icon" viewBox="0 0 200 110" style="color:var(--forest)">
+              <circle cx="100" cy="55" r="48" fill="none" stroke="currentColor" stroke-width="5"/>
+              <circle cx="100" cy="55" r="30" fill="none" stroke="currentColor" stroke-width="2"/>
+              <ellipse cx="86" cy="48" rx="16" ry="10" fill="var(--orange)"/>
+              <ellipse cx="116" cy="62" rx="13" ry="8" fill="#8fd18b"/>
+              <g stroke="currentColor" stroke-width="4" stroke-linecap="round">
+                <line x1="24" y1="18" x2="24" y2="52"/>
+                <line x1="18" y1="10" x2="18" y2="32"/>
+                <line x1="24" y1="10" x2="24" y2="32"/>
+                <line x1="30" y1="10" x2="30" y2="32"/>
+                <line x1="24" y1="52" x2="24" y2="100"/>
+              </g>
+              <path d="M176 10 Q184 30 176 48 L176 100" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="big-num">2</div>
+          <svg class="star-orange" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 7h7.4l-6 4.6 2.3 7.3L12 16.6 5.4 20.9l2.3-7.3-6-4.6h7.4Z"/></svg>
+          <p class="panel-cap">Models: least food for bulking, most protein for cutting</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site">
+    <span>MESSMAX &middot; BAMAT209 mini project &middot; VIT Chennai</span>
+    <span>Planning aid, not medical advice</span>
+  </footer>
+</main>
+
+<!-- ======================= PLANNER VIEW ======================= -->
+<main id="view-planner" class="pad" hidden>
+  <section class="page-head">
+    <h2>Tell us<br>about you</h2>
+    <p>Enter your details once. MESSMAX works out your calorie and protein targets, then solves the week's mess menus to find your best meal plan and the best mess to eat at.</p>
+  </section>
+
+  <form class="card" id="plannerForm" novalidate>
+    <div class="form-grid">
+      <div class="field">
+        <label for="age">Age (years)</label>
+        <input type="number" id="age" min="15" max="60" placeholder="e.g. 19">
+      </div>
+      <div class="field">
+        <label for="height">Height (cm)</label>
+        <input type="number" id="height" min="120" max="220" placeholder="e.g. 170">
+      </div>
+      <div class="field">
+        <label for="weight">Weight (kg)</label>
+        <input type="number" id="weight" min="30" max="200" step="0.5" placeholder="e.g. 55">
+      </div>
+      <div class="field">
+        <label for="sex">Sex</label>
+        <select id="sex"><option value="m">Male</option><option value="f">Female</option></select>
+      </div>
+      <div class="field">
+        <label for="act">Activity level</label>
+        <select id="act">
+          <option value="1.375">Light exercise</option>
+          <option value="1.55" selected>Gym 3 to 5 days a week</option>
+          <option value="1.725">Heavy training</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Goal</label>
+        <div class="seg">
+          <label><input type="radio" name="goal" value="bulk" checked><span class="opt">Bulking</span></label>
+          <label><input type="radio" name="goal" value="cut"><span class="opt">Leaning</span></label>
+        </div>
+      </div>
+      <div class="field">
+        <label for="mess">Mess</label>
+        <select id="mess"><option value="mayuri">Mayuri boys mess</option><option value="jmb">JMB boys mess</option></select>
+      </div>
+      <div class="field">
+        <label>Food</label>
+        <div class="seg">
+          <label><input type="radio" name="food" value="nv" checked><span class="opt">Non-veg</span></label>
+          <label><input type="radio" name="food" value="v"><span class="opt">Veg</span></label>
+        </div>
+        <p class="hint" id="jmbHint" hidden>JMB serves vegetarian food only, so the veg menu is used.</p>
+      </div>
+      <div class="field">
+        <label for="day">Day</label>
+        <select id="day">
+          <option value="Mon">Monday</option><option value="Tue">Tuesday</option><option value="Wed">Wednesday</option>
+          <option value="Thu">Thursday</option><option value="Fri">Friday</option>
+          <option value="week">Whole week (find the best day)</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn-orange"><span>Calculate plan</span><span class="circ"><svg viewBox="0 0 24 24" fill="none"><path d="M7 17 17 7M9 7h8v8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+      <span class="err-msg" id="formError" role="alert"></span>
+    </div>
+  </form>
+
+  <section class="card" id="methodCard">
+    <h3 style="font-size:1.7rem; margin-bottom:18px;">Method</h3>
+    <div class="method-grid">
+      <div>
+        <h3>The model</h3>
+        <p>For each day the unknowns are the servings x<sub>ij</sub> of every food item j served at meal i (breakfast, lunch, snacks, dinner). The model chooses these servings, in steps of half a serving, so that every rule below is satisfied.</p>
+        <ul>
+          <li><strong>Serving limit</strong> &mdash; 0 &le; x<sub>ij</sub> &le; the most servings of that item allowed at that meal.</li>
+          <li><strong>Appetite limit</strong> &mdash; food at a meal stays within 750&nbsp;g breakfast, 1,100&nbsp;g lunch, 500&nbsp;g snacks, 1,100&nbsp;g dinner.</li>
+          <li><strong>Minimum meal size</strong> &mdash; at least 300, 500, 60, 500 kcal respectively.</li>
+        </ul>
+        <p>Targets use the Mifflin&ndash;St Jeor equation. Calories = TDEE + 400 for bulking or TDEE &minus; 500 for cutting (never below 75% of TDEE). Protein = 2.0&nbsp;g per kg for bulking and 1.6&nbsp;g per kg for cutting.</p>
+      </div>
+      <div>
+        <h3>Two models, one for each goal</h3>
+        <table class="mini-table">
+          <thead><tr><th>Goal</th><th>Objective</th><th>Extra rules</th></tr></thead>
+          <tbody>
+            <tr><td>Bulking</td><td>Minimise total food weight</td><td>protein &ge; P and calories &ge; K</td></tr>
+            <tr><td>Cutting</td><td>Maximise total protein</td><td>Kfloor &le; calories &le; K</td></tr>
+          </tbody>
+        </table>
+        <p><strong>Why these objectives.</strong> A bulking student must reach two minimums and many plates do, so the most useful plate is the easiest to finish &mdash; the least food. A cutting student has a calorie cap fixed by the deficit, so the question is how much protein the mess can give inside it.</p>
+        <p style="margin-top:10px;"><strong>Best day and best mess.</strong> Least food for bulking, most protein for cutting.</p>
+        <p style="margin-top:10px;"><strong>Solving.</strong> This page solves the model in the browser with a simplex-based Linear Programming solver and branch and bound for the half-serving steps. The project report uses the graphical method, the Big M simplex method and Python.</p>
+      </div>
+    </div>
+    <p class="method-note">Limits of the data. Calories and protein per serving come from published food tables, and some are estimates because the exact mess recipes are not known. Serving limits and appetite limits are assumptions. Targets are for an average adult. This tool is a planning aid and not medical advice.</p>
+  </section>
+
+  <section class="card" id="teamCard">
+    <h3 style="font-size:1.7rem;">Team</h3>
+    <p style="margin-top:10px; color:var(--muted);">MESSMAX is the internal-assessment mini project for BAMAT209 Mathematical Foundations for Computation, Vellore Institute of Technology, Chennai.</p>
+    <table class="team-table">
+      <thead><tr><th>Name</th><th>Register number</th></tr></thead>
+      <tbody>
+        <tr><td>M Kathiravan</td><td>25BLC1255</td></tr>
+        <tr><td>V S Prathyush</td><td>25BLC1352</td></tr>
+        <tr><td>Raghav P</td><td>25BLC1101</td></tr>
+        <tr><td>Irfan Ali A</td><td>25BLC1103</td></tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+
+<!-- ======================= RESULTS VIEW ======================= -->
+<main id="view-results" class="pad" hidden>
+  <section class="results-head">
+    <div>
+      <h2 style="font-size:clamp(2.2rem,5vw,3.6rem);">Your plan</h2>
+      <p class="sub" id="resultsSummary"></p>
+    </div>
+    <a class="btn-ghost" href="#planner">Change details</a>
+  </section>
+  <div id="resultsBody"></div>
+</main>
+
+</div>
+
+<div class="math-overlay" id="mathOverlay" hidden>
+  <div class="math-panel" role="dialog" aria-modal="true" aria-label="How this is calculated">
+    <div class="math-panel-head">
+      <h3>How this plan is calculated</h3>
+      <button type="button" class="math-close" id="mathCloseBtn" aria-label="Close">&times;</button>
+    </div>
+    <div class="math-content" id="mathContent"></div>
+  </div>
+</div>
+
+<script>"object"==typeof exports&&(module.exports=require("./main")),function a(n,o,h){function l(e,t){if(!o[e]){if(!n[e]){var i="function"==typeof require&&require;if(!t&&i)return i(e,!0);if(u)return u(e,!0);var r=new Error("Cannot find module '"+e+"'");throw r.code="MODULE_NOT_FOUND",r}var s=o[e]={exports:{}};n[e][0].call(s.exports,function(t){return l(n[e][1][t]||t)},s,s.exports,a,n,o,h)}return o[e].exports}for(var u="function"==typeof require&&require,t=0;t<h.length;t++)l(h[t]);return l}({1:[function(t,e,i){},{}],2:[function(t,e,i){e.exports=function(t){return t.length?function(t){var e={is_blank:/^\W{0,}$/,is_objective:/(max|min)(imize){0,}\:/i,is_int:/^(?!\/\*)\W{0,}int/i,is_bin:/^(?!\/\*)\W{0,}bin/i,is_constraint:/(\>|\<){0,}\=/i,is_unrestricted:/^\S{0,}unrestricted/i,parse_lhs:/(\-|\+){0,1}\s{0,1}\d{0,}\.{0,}\d{0,}\s{0,}[A-Za-z]\S{0,}/gi,parse_rhs:/(\-|\+){0,1}\d{1,}\.{0,}\d{0,}\W{0,}\;{0,1}$/i,parse_dir:/(\>|\<){0,}\=/gi,parse_int:/[^\s|^\,]+/gi,parse_bin:/[^\s|^\,]+/gi,get_num:/(\-|\+){0,1}(\W|^)\d+\.{0,1}\d{0,}/g,get_word:/[A-Za-z].*/},i={opType:"",optimize:"_obj",constraints:{},variables:{}},r={">=":"min","<=":"max","=":"equal"},s="",a=null,n="",o="",h="",l=0;"string"==typeof t&&(t=t.split("\n"));for(var u=0;u<t.length;u++)if(h="__"+u,s=t[u],0,a=null,e.is_objective.test(s))i.opType=s.match(/(max|min)/gi)[0],(a=s.match(e.parse_lhs).map(function(t){return t.replace(/\s+/,"")}).slice(1)).forEach(function(t){n=null===(n=t.match(e.get_num))?"-"===t.substr(0,1)?-1:1:n[0],n=parseFloat(n),o=t.match(e.get_word)[0].replace(/\;$/,""),i.variables[o]=i.variables[o]||{},i.variables[o]._obj=n});else if(e.is_int.test(s))a=s.match(e.parse_int).slice(1),i.ints=i.ints||{},a.forEach(function(t){t=t.replace(";",""),i.ints[t]=1});else if(e.is_bin.test(s))a=s.match(e.parse_bin).slice(1),i.binaries=i.binaries||{},a.forEach(function(t){t=t.replace(";",""),i.binaries[t]=1});else if(e.is_constraint.test(s)){var d=s.indexOf(":");(a=(-1===d?s:s.slice(d+1)).match(e.parse_lhs).map(function(t){return t.replace(/\s+/,"")})).forEach(function(t){n=null===(n=t.match(e.get_num))?"-"===t.substr(0,1)?-1:1:n[0],n=parseFloat(n),o=t.match(e.get_word)[0],i.variables[o]=i.variables[o]||{},i.variables[o][h]=n}),l=parseFloat(s.match(e.parse_rhs)[0]),s=r[s.match(e.parse_dir)[0]],i.constraints[h]=i.constraints[h]||{},i.constraints[h][s]=l}else e.is_unrestricted.test(s)&&(a=s.match(e.parse_int).slice(1),i.unrestricted=i.unrestricted||{},a.forEach(function(t){t=t.replace(";",""),i.unrestricted[t]=1}));return i}(t):function(t){if(!t)throw new Error("Solver requires a model to operate on");var e="",i={max:"<=",min:">=",equal:"="},r=new RegExp("[^A-Za-z0-9_[{}/.&#$%~'@^]","gi");if(t.opType)for(var s in e+=t.opType+":",t.variables)t.variables[s][s]=t.variables[s][s]?t.variables[s][s]:1,t.variables[s][t.optimize]&&(e+=" "+t.variables[s][t.optimize]+" "+s.replace(r,"_"));else e+="max:";for(var a in e+=";\n\n",t.constraints)for(var n in t.constraints[a])if(void 0!==i[n]){for(var o in t.variables)void 0!==t.variables[o][a]&&(e+=" "+t.variables[o][a]+" "+o.replace(r,"_"));e+=" "+i[n]+" "+t.constraints[a][n],e+=";\n"}if(t.ints)for(var h in e+="\n\n",t.ints)e+="int "+h.replace(r,"_")+";\n";if(t.unrestricted)for(var l in e+="\n\n",t.unrestricted)e+="unrestricted "+l.replace(r,"_")+";\n";return e}(t)}},{}],3:[function(n,t,e){function o(t){return t=(t=(t=t.replace("\\r\\n","\r\n")).split("\r\n")).filter(function(t){return!0!==new RegExp(" 0$","gi").test(t)&&!1!==new RegExp("\\d$","gi").test(t)}).map(function(t){return t.split(/\:{0,1} +(?=\d)/)}).reduce(function(t,e,i){return t[e[0]]=e[1],t},{})}e.reformat=n("./Reformat.js"),e.solve=function(a){return new Promise(function(r,s){"undefined"!=typeof window&&s("Function Not Available in Browser");var t=n("./Reformat.js")(a);a.external||s("Data for this function must be contained in the 'external' attribute. Not seeing anything there."),a.external.binPath||s("No Executable | Binary path provided in arguments as 'binPath'"),a.external.args||s("No arguments array for cli | bash provided on 'args' attribute"),a.external.tempName||s("No 'tempName' given. This is necessary to produce a staging file for the solver to operate on"),n("fs").writeFile(a.external.tempName,t,function(t,e){if(t)s(t);else{var i=n("child_process").execFile;a.external.args.push(a.external.tempName),i(a.external.binPath,a.external.args,function(t,e){if(t)if(1===t.code)r(o(e));else{var i={code:t.code,meaning:{"-2":"Out of Memory",1:"SUBOPTIMAL",2:"INFEASIBLE",3:"UNBOUNDED",4:"DEGENERATE",5:"NUMFAILURE",6:"USER-ABORT",7:"TIMEOUT",9:"PRESOLVED",25:"ACCURACY ERROR",255:"FILE-ERROR"}[t.code],data:e};s(i)}else r(o(e))})}})})}},{"./Reformat.js":2,child_process:1,fs:1}],4:[function(t,e,i){e.exports={lpsolve:t("./lpsolve/main.js")}},{"./lpsolve/main.js":3}],5:[function(t,e,i){var r=t("./Tableau/Tableau.js"),s=(t("./Tableau/branchAndCut.js"),t("./expressions.js")),a=s.Constraint,F=s.Equality,o=s.Variable,h=s.IntegerVariable;s.Term;function n(t,e){this.tableau=new r(t),this.name=e,this.variables=[],this.integerVariables=[],this.unrestrictedVariables={},this.constraints=[],this.nConstraints=0,this.nVariables=0,this.isMinimization=!0,this.tableauInitialized=!1,this.relaxationIndex=1,this.useMIRCuts=!1,this.checkForCycles=!0,this.messages=[]}(e.exports=n).prototype.minimize=function(){return this.isMinimization=!0,this},n.prototype.maximize=function(){return this.isMinimization=!1,this},n.prototype._getNewElementIndex=function(){if(0<this.availableIndexes.length)return this.availableIndexes.pop();var t=this.lastElementIndex;return this.lastElementIndex+=1,t},n.prototype._addConstraint=function(t){var e=t.slack;this.tableau.variablesPerIndex[e.index]=e,this.constraints.push(t),this.nConstraints+=1,!0===this.tableauInitialized&&this.tableau.addConstraint(t)},n.prototype.smallerThan=function(t){var e=new a(t,!0,this.tableau.getNewElementIndex(),this);return this._addConstraint(e),e},n.prototype.greaterThan=function(t){var e=new a(t,!1,this.tableau.getNewElementIndex(),this);return this._addConstraint(e),e},n.prototype.equal=function(t){var e=new a(t,!0,this.tableau.getNewElementIndex(),this);this._addConstraint(e);var i=new a(t,!1,this.tableau.getNewElementIndex(),this);return this._addConstraint(i),new F(e,i)},n.prototype.addVariable=function(t,e,i,r,s){if("string"==typeof s)switch(s){case"required":s=0;break;case"strong":s=1;break;case"medium":s=2;break;case"weak":s=3;break;default:s=0}var a,n=this.tableau.getNewElementIndex();return null==e&&(e="v"+n),null==t&&(t=0),null==s&&(s=0),i?(a=new h(e,t,n,s),this.integerVariables.push(a)):a=new o(e,t,n,s),this.variables.push(a),this.tableau.variablesPerIndex[n]=a,r&&(this.unrestrictedVariables[n]=!0),this.nVariables+=1,!0===this.tableauInitialized&&this.tableau.addVariable(a),a},n.prototype._removeConstraint=function(t){var e=this.constraints.indexOf(t);-1!==e?(this.constraints.splice(e,1),this.nConstraints-=1,!0===this.tableauInitialized&&this.tableau.removeConstraint(t),t.relaxation&&this.removeVariable(t.relaxation)):console.warn("[Model.removeConstraint] Constraint not present in model")},n.prototype.removeConstraint=function(t){return t.isEquality?(this._removeConstraint(t.upperBound),this._removeConstraint(t.lowerBound)):this._removeConstraint(t),this},n.prototype.removeVariable=function(t){var e=this.variables.indexOf(t);if(-1!==e)return this.variables.splice(e,1),!0===this.tableauInitialized&&this.tableau.removeVariable(t),this;console.warn("[Model.removeVariable] Variable not present in model")},n.prototype.updateRightHandSide=function(t,e){return!0===this.tableauInitialized&&this.tableau.updateRightHandSide(t,e),this},n.prototype.updateConstraintCoefficient=function(t,e,i){return!0===this.tableauInitialized&&this.tableau.updateConstraintCoefficient(t,e,i),this},n.prototype.setCost=function(t,e){var i=t-e.cost;return!1===this.isMinimization&&(i=-i),e.cost=t,this.tableau.updateCost(e,i),this},n.prototype.loadJson=function(t){this.isMinimization="max"!==t.opType;for(var e=t.variables,i=t.constraints,r={},s={},a=Object.keys(i),n=a.length,o=0;o<n;o+=1){var h,l,u=a[o],d=i[u],c=d.equal,v=d.weight,p=d.priority,f=void 0!==v||void 0!==p;if(void 0===c){var x=d.min;void 0!==x&&(h=this.greaterThan(x),r[u]=h,f&&h.relax(v,p));var b=d.max;void 0!==b&&(l=this.smallerThan(b),s[u]=l,f&&l.relax(v,p))}else{h=this.greaterThan(c),r[u]=h,l=this.smallerThan(c),s[u]=l;var m=new F(h,l);f&&m.relax(v,p)}}var y=Object.keys(e),I=y.length;this.tolerance=t.tolerance||0,t.timeout&&(this.timeout=t.timeout),t.options&&(t.options.timeout&&(this.timeout=t.options.timeout),0===this.tolerance&&(this.tolerance=t.options.tolerance||0),t.options.useMIRCuts&&(this.useMIRCuts=t.options.useMIRCuts),void 0===t.options.exitOnCycles?this.checkForCycles=!0:this.checkForCycles=t.options.exitOnCycles);for(var g=t.ints||{},w=t.binaries||{},C=t.unrestricted||{},B=t.optimize,V=0;V<I;V+=1){var j=y[V],O=e[j],R=O[B]||0,M=!!w[j],E=!!g[j]||M,_=!!C[j],T=this.addVariable(R,j,E,_);M&&this.smallerThan(1).addTerm(1,T);var S=Object.keys(O);for(o=0;o<S.length;o+=1){var z=S[o];if(z!==B){var P=O[z],N=r[z];void 0!==N&&N.addTerm(P,T);var k=s[z];void 0!==k&&k.addTerm(P,T)}}}return this},n.prototype.getNumberOfIntegerVariables=function(){return this.integerVariables.length},n.prototype.solve=function(){return!1===this.tableauInitialized&&(this.tableau.setModel(this),this.tableauInitialized=!0),this.tableau.solve()},n.prototype.isFeasible=function(){return this.tableau.feasible},n.prototype.save=function(){return this.tableau.save()},n.prototype.restore=function(){return this.tableau.restore()},n.prototype.activateMIRCuts=function(t){this.useMIRCuts=t},n.prototype.debug=function(t){this.checkForCycles=t},n.prototype.log=function(t){return this.tableau.log(t)}},{"./Tableau/Tableau.js":9,"./Tableau/branchAndCut.js":11,"./expressions.js":20}],6:[function(t,e,i){e.exports=function(t,e){var i,r,s,a,n,o=e.optimize,h=JSON.parse(JSON.stringify(e.optimize)),l=Object.keys(e.optimize),u=0,d={},c="",v={},p=[];for(delete e.optimize,r=0;r<l.length;r++)h[l[r]]=0;for(r=0;r<l.length;r++){for(n in e.optimize=l[r],e.opType=o[l[r]],i=t.Solve(e,void 0,void 0,!0),l)if(!e.variables[l[n]])for(a in i[l[n]]=i[l[n]]?i[l[n]]:0,e.variables)e.variables[a][l[n]]&&i[a]&&(i[l[n]]+=i[a]*e.variables[a][l[n]]);for(c="base",s=0;s<l.length;s++)i[l[s]]?c+="-"+(1e3*i[l[s]]|0)/1e3:c+="-0";if(!d[c]){for(d[c]=1,u++,s=0;s<l.length;s++)i[l[s]]&&(h[l[s]]+=i[l[s]]);delete i.feasible,delete i.result,p.push(i)}}for(r=0;r<l.length;r++)e.constraints[l[r]]={equal:h[l[r]]/u};for(r in e.optimize="cheater-"+Math.random(),e.opType="max",e.variables)e.variables[r].cheater=1;for(r in p)for(a in p[r])v[a]=v[a]||{min:1e99,max:-1e99};for(r in v)for(a in p)p[a][r]?(p[a][r]>v[r].max&&(v[r].max=p[a][r]),p[a][r]<v[r].min&&(v[r].min=p[a][r])):(p[a][r]=0,v[r].min=0);return{midpoint:i=t.Solve(e,void 0,void 0,!0),vertices:p,ranges:v}}},{}],7:[function(t,e,i){var a=t("./Solution.js");function r(t,e,i,r,s){a.call(this,t,e,i,r),this.iter=s}(e.exports=r).prototype=Object.create(a.prototype),r.constructor=r},{"./Solution.js":8}],8:[function(t,e,i){function r(t,e,i,r){this.feasible=i,this.evaluation=e,this.bounded=r,this._tableau=t}(e.exports=r).prototype.generateSolutionSet=function(){for(var t={},e=this._tableau,i=e.varIndexByRow,r=e.variablesPerIndex,s=e.matrix,a=e.rhsColumn,n=e.height-1,o=Math.round(1/e.precision),h=1;h<=n;h+=1){var l=r[i[h]];if(void 0!==l&&!0!==l.isSlack){var u=s[h][a];t[l.id]=Math.round((Number.EPSILON+u)*o)/o}}return t}},{}],9:[function(t,e,i){var r=t("./Solution.js"),s=t("./MilpSolution.js");function a(t){this.model=null,this.matrix=null,this.width=0,this.height=0,this.costRowIndex=0,this.rhsColumn=0,this.variablesPerIndex=[],this.unrestrictedVars=null,this.feasible=!0,this.evaluation=0,this.simplexIters=0,this.varIndexByRow=null,this.varIndexByCol=null,this.rowByVarIndex=null,this.colByVarIndex=null,this.precision=t||1e-8,this.optionalObjectives=[],this.objectivesByPriority={},this.savedState=null,this.availableIndexes=[],this.lastElementIndex=0,this.variables=null,this.nVars=0,this.bounded=!0,this.unboundedVarIndex=null,this.branchAndCutIterations=0}function n(t,e){this.priority=t,this.reducedCosts=new Array(e);for(var i=0;i<e;i+=1)this.reducedCosts[i]=0}(e.exports=a).prototype.solve=function(){return 0<this.model.getNumberOfIntegerVariables()?this.branchAndCut():this.simplex(),this.updateVariableValues(),this.getSolution()},n.prototype.copy=function(){var t=new n(this.priority,this.reducedCosts.length);return t.reducedCosts=this.reducedCosts.slice(),t},a.prototype.setOptionalObjective=function(t,e,i){var r=this.objectivesByPriority[t];void 0===r&&(r=new n(t,Math.max(this.width,e+1)),this.objectivesByPriority[t]=r,this.optionalObjectives.push(r),this.optionalObjectives.sort(function(t,e){return t.priority-e.priority}));r.reducedCosts[e]=i},a.prototype.initialize=function(t,e,i,r){this.variables=i,this.unrestrictedVars=r,this.width=t,this.height=e;for(var s=new Array(t),a=0;a<t;a++)s[a]=0;this.matrix=new Array(e);for(var n=0;n<e;n++)this.matrix[n]=s.slice();this.varIndexByRow=new Array(this.height),this.varIndexByCol=new Array(this.width),this.varIndexByRow[0]=-1,this.varIndexByCol[0]=-1,this.nVars=t+e-2,this.rowByVarIndex=new Array(this.nVars),this.colByVarIndex=new Array(this.nVars),this.lastElementIndex=this.nVars},a.prototype._resetMatrix=function(){var t,e,i=this.model.variables,r=this.model.constraints,s=i.length,a=r.length,n=this.matrix[0],o=!0===this.model.isMinimization?-1:1;for(t=0;t<s;t+=1){var h=i[t],l=h.priority,u=o*h.cost;0===l?n[t+1]=u:this.setOptionalObjective(l,t+1,u),e=i[t].index,this.rowByVarIndex[e]=-1,this.colByVarIndex[e]=t+1,this.varIndexByCol[t+1]=e}for(var d=1,c=0;c<a;c+=1){var v,p,f=r[c],x=f.index;this.rowByVarIndex[x]=d,this.colByVarIndex[x]=-1,this.varIndexByRow[d]=x;var b=f.terms,m=b.length,y=this.matrix[d++];if(f.isUpperBound){for(v=0;v<m;v+=1)p=b[v],y[this.colByVarIndex[p.variable.index]]=p.coefficient;y[0]=f.rhs}else{for(v=0;v<m;v+=1)p=b[v],y[this.colByVarIndex[p.variable.index]]=-p.coefficient;y[0]=-f.rhs}}},a.prototype.setModel=function(t){var e=(this.model=t).nVariables+1,i=t.nConstraints+1;return this.initialize(e,i,t.variables,t.unrestrictedVariables),this._resetMatrix(),this},a.prototype.getNewElementIndex=function(){if(0<this.availableIndexes.length)return this.availableIndexes.pop();var t=this.lastElementIndex;return this.lastElementIndex+=1,t},a.prototype.density=function(){for(var t=0,e=this.matrix,i=0;i<this.height;i++)for(var r=e[i],s=0;s<this.width;s++)0!==r[s]&&(t+=1);return t/(this.height*this.width)},a.prototype.setEvaluation=function(){var t=Math.round(1/this.precision),e=this.matrix[this.costRowIndex][this.rhsColumn],i=Math.round((Number.EPSILON+e)*t)/t;this.evaluation=i,0===this.simplexIters&&(this.bestPossibleEval=i)},a.prototype.getSolution=function(){var t=!0===this.model.isMinimization?this.evaluation:-this.evaluation;return 0<this.model.getNumberOfIntegerVariables()?new s(this,t,this.feasible,this.bounded,this.branchAndCutIterations):new r(this,t,this.feasible,this.bounded)}},{"./MilpSolution.js":7,"./Solution.js":8}],10:[function(t,e,i){var n=t("./Tableau.js");n.prototype.copy=function(){var t=new n(this.precision);t.width=this.width,t.height=this.height,t.nVars=this.nVars,t.model=this.model,t.variables=this.variables,t.variablesPerIndex=this.variablesPerIndex,t.unrestrictedVars=this.unrestrictedVars,t.lastElementIndex=this.lastElementIndex,t.varIndexByRow=this.varIndexByRow.slice(),t.varIndexByCol=this.varIndexByCol.slice(),t.rowByVarIndex=this.rowByVarIndex.slice(),t.colByVarIndex=this.colByVarIndex.slice(),t.availableIndexes=this.availableIndexes.slice();for(var e=[],i=0;i<this.optionalObjectives.length;i++)e[i]=this.optionalObjectives[i].copy();t.optionalObjectives=e;for(var r=this.matrix,s=new Array(this.height),a=0;a<this.height;a++)s[a]=r[a].slice();return t.matrix=s,t},n.prototype.save=function(){this.savedState=this.copy()},n.prototype.restore=function(){if(null!==this.savedState){var t,e,i=this.savedState,r=i.matrix;for(this.nVars=i.nVars,this.model=i.model,this.variables=i.variables,this.variablesPerIndex=i.variablesPerIndex,this.unrestrictedVars=i.unrestrictedVars,this.lastElementIndex=i.lastElementIndex,this.width=i.width,this.height=i.height,t=0;t<this.height;t+=1){var s=r[t],a=this.matrix[t];for(e=0;e<this.width;e+=1)a[e]=s[e]}var n=i.varIndexByRow;for(e=0;e<this.height;e+=1)this.varIndexByRow[e]=n[e];for(;this.varIndexByRow.length>this.height;)this.varIndexByRow.pop();var o=i.varIndexByCol;for(t=0;t<this.width;t+=1)this.varIndexByCol[t]=o[t];for(;this.varIndexByCol.length>this.width;)this.varIndexByCol.pop();for(var h=i.rowByVarIndex,l=i.colByVarIndex,u=0;u<this.nVars;u+=1)this.rowByVarIndex[u]=h[u],this.colByVarIndex[u]=l[u];if(0<i.optionalObjectives.length&&0<this.optionalObjectives.length){this.optionalObjectives=[],this.optionalObjectivePerPriority={};for(var d=0;d<i.optionalObjectives.length;d++){var c=i.optionalObjectives[d].copy();this.optionalObjectives[d]=c,this.optionalObjectivePerPriority[c.priority]=c}}}}},{"./Tableau.js":9}],11:[function(t,e,i){var r=t("./Tableau.js");function O(t,e,i){this.type=t,this.varIndex=e,this.value=i}function R(t,e){this.relaxedEvaluation=t,this.cuts=e}function M(t,e){return e.relaxedEvaluation-t.relaxedEvaluation}r.prototype.applyCuts=function(t){if(this.restore(),this.addCutConstraints(t),this.simplex(),this.model.useMIRCuts)for(var e=!0;e;){var i=this.computeFractionalVolume(!0);this.applyMIRCuts(),this.simplex(),.9*i<=this.computeFractionalVolume(!0)&&(e=!1)}},r.prototype.branchAndCut=function(){var t=[],e=0,i=this.model.tolerance,r=!0,s=1e99;this.model.timeout&&(s=Date.now()+this.model.timeout);for(var a=1/0,n=null,o=[],h=0;h<this.optionalObjectives.length;h+=1)o.push(1/0);var l,u=new R(-1/0,[]);for(t.push(u);0<t.length&&!0===r&&Date.now()<s;)if(l=this.model.isMinimization?this.bestPossibleEval*(1+i):this.bestPossibleEval*(1-i),0<i&&a<l&&(r=!1),!((u=t.pop()).relaxedEvaluation>a)){var d=u.cuts;if(this.applyCuts(d),e++,!1!==this.feasible){var c=this.evaluation;if(!(a<c)){if(c===a){for(var v=!0,p=0;p<this.optionalObjectives.length&&!(this.optionalObjectives[p].reducedCosts[0]>o[p]);p+=1)if(this.optionalObjectives[p].reducedCosts[0]<o[p]){v=!1;break}if(v)continue}if(!0===this.isIntegral()){if(this.__isIntegral=!0,1===e)return void(this.branchAndCutIterations=e);n=u,a=c;for(var f=0;f<this.optionalObjectives.length;f+=1)o[f]=this.optionalObjectives[f].reducedCosts[0]}else{1===e&&this.save();for(var x=this.getMostFractionalVar(),b=x.index,m=[],y=[],I=d.length,g=0;g<I;g+=1){var w=d[g];w.varIndex===b?"min"===w.type?y.push(w):m.push(w):(m.push(w),y.push(w))}var C=Math.ceil(x.value),B=Math.floor(x.value),V=new O("min",b,C);m.push(V);var j=new O("max",b,B);y.push(j),t.push(new R(c,m)),t.push(new R(c,y)),t.sort(M)}}}}null!==n&&this.applyCuts(n.cuts),this.branchAndCutIterations=e}},{"./Tableau.js":9}],12:[function(t,e,i){var r=t("./Tableau.js");function d(t,e){this.index=t,this.value=e}r.prototype.getMostFractionalVar=function(){for(var t=0,e=null,i=null,r=this.model.integerVariables,s=r.length,a=0;a<s;a++){var n=r[a].index,o=this.rowByVarIndex[n];if(-1!==o){var h=this.matrix[o][this.rhsColumn],l=Math.abs(h-Math.round(h));t<l&&(t=l,e=n,i=h)}}return new d(e,i)},r.prototype.getFractionalVarWithLowestCost=function(){for(var t=1/0,e=null,i=null,r=this.model.integerVariables,s=r.length,a=0;a<s;a++){var n=r[a],o=n.index,h=this.rowByVarIndex[o];if(-1!==h){var l=this.matrix[h][this.rhsColumn];if(Math.abs(l-Math.round(l))>this.precision){var u=n.cost;u<t&&(t=u,e=o,i=l)}}}return new d(e,i)}},{"./Tableau.js":9}],13:[function(t,e,i){var r=t("./Tableau.js"),b=t("../expressions.js").SlackVariable;r.prototype.addCutConstraints=function(t){for(var e,i=t.length,r=this.height,s=r+i,a=r;a<s;a+=1)void 0===this.matrix[a]&&(this.matrix[a]=this.matrix[a-1].slice());this.height=s,this.nVars=this.width+this.height-2;for(var n=this.width-1,o=0;o<i;o+=1){var h=t[o],l=r+o,u="min"===h.type?-1:1,d=h.varIndex,c=this.rowByVarIndex[d],v=this.matrix[l];if(-1===c){for(v[this.rhsColumn]=u*h.value,e=1;e<=n;e+=1)v[e]=0;v[this.colByVarIndex[d]]=u}else{var p=this.matrix[c],f=p[this.rhsColumn];for(v[this.rhsColumn]=u*(h.value-f),e=1;e<=n;e+=1)v[e]=-u*p[e]}var x=this.getNewElementIndex();this.varIndexByRow[l]=x,this.rowByVarIndex[x]=l,this.colByVarIndex[x]=-1,this.variablesPerIndex[x]=new b("s"+x,x),this.nVars+=1}},r.prototype._addLowerBoundMIRCut=function(t){if(t===this.costRowIndex)return!1;this.model;var e=this.matrix;if(!this.variablesPerIndex[this.varIndexByRow[t]].isInteger)return!1;var i=e[t][this.rhsColumn],r=i-Math.floor(i);if(r<this.precision||1-this.precision<r)return!1;var s=this.height;e[s]=e[s-1].slice(),this.height+=1,this.nVars+=1;var a=this.getNewElementIndex();this.varIndexByRow[s]=a,this.rowByVarIndex[a]=s,this.colByVarIndex[a]=-1,this.variablesPerIndex[a]=new b("s"+a,a),e[s][this.rhsColumn]=Math.floor(i);for(var n=1;n<this.varIndexByCol.length;n+=1){if(this.variablesPerIndex[this.varIndexByCol[n]].isInteger){var o=e[t][n],h=Math.floor(o)+Math.max(0,o-Math.floor(o)-r)/(1-r);e[s][n]=h}else e[s][n]=Math.min(0,e[t][n]/(1-r))}for(var l=0;l<this.width;l+=1)e[s][l]-=e[t][l];return!0},r.prototype._addUpperBoundMIRCut=function(t){if(t===this.costRowIndex)return!1;this.model;var e=this.matrix;if(!this.variablesPerIndex[this.varIndexByRow[t]].isInteger)return!1;var i=e[t][this.rhsColumn],r=i-Math.floor(i);if(r<this.precision||1-this.precision<r)return!1;var s=this.height;e[s]=e[s-1].slice(),this.height+=1,this.nVars+=1;var a=this.getNewElementIndex();this.varIndexByRow[s]=a,this.rowByVarIndex[a]=s,this.colByVarIndex[a]=-1,this.variablesPerIndex[a]=new b("s"+a,a),e[s][this.rhsColumn]=-r;for(var n=1;n<this.varIndexByCol.length;n+=1){var o=this.variablesPerIndex[this.varIndexByCol[n]],h=e[t][n],l=h-Math.floor(h);o.isInteger?e[s][n]=l<=r?-l:-(1-l)*r/l:e[s][n]=0<=h?-h:h*r/(1-r)}return!0},r.prototype.applyMIRCuts=function(){}},{"../expressions.js":20,"./Tableau.js":9}],14:[function(t,e,i){var r=t("./Tableau.js");r.prototype._putInBase=function(t){var e=this.rowByVarIndex[t];if(-1===e){for(var i=this.colByVarIndex[t],r=1;r<this.height;r+=1){var s=this.matrix[r][i];if(s<-this.precision||this.precision<s){e=r;break}}this.pivot(e,i)}return e},r.prototype._takeOutOfBase=function(t){var e=this.colByVarIndex[t];if(-1===e){for(var i=this.rowByVarIndex[t],r=this.matrix[i],s=1;s<this.height;s+=1){var a=r[s];if(a<-this.precision||this.precision<a){e=s;break}}this.pivot(i,e)}return e},r.prototype.updateVariableValues=function(){for(var t=this.variables.length,e=Math.round(1/this.precision),i=0;i<t;i+=1){var r=this.variables[i],s=r.index,a=this.rowByVarIndex[s];if(-1===a)r.value=0;else{var n=this.matrix[a][this.rhsColumn];r.value=Math.round((n+Number.EPSILON)*e)/e}}},r.prototype.updateRightHandSide=function(t,e){var i=this.height-1,r=this.rowByVarIndex[t.index];if(-1===r){for(var s=this.colByVarIndex[t.index],a=0;a<=i;a+=1){var n=this.matrix[a];n[this.rhsColumn]-=e*n[s]}var o=this.optionalObjectives.length;if(0<o)for(var h=0;h<o;h+=1){var l=this.optionalObjectives[h].reducedCosts;l[this.rhsColumn]-=e*l[s]}}else this.matrix[r][this.rhsColumn]-=e},r.prototype.updateConstraintCoefficient=function(t,e,i){if(t.index===e.index)throw new Error("[Tableau.updateConstraintCoefficient] constraint index should not be equal to variable index !");var r=this._putInBase(t.index),s=this.colByVarIndex[e.index];if(-1===s)for(var a=this.rowByVarIndex[e.index],n=0;n<this.width;n+=1)this.matrix[r][n]+=i*this.matrix[a][n];else this.matrix[r][s]-=i},r.prototype.updateCost=function(t,e){var i=t.index,r=this.width-1,s=this.colByVarIndex[i];if(-1===s){var a,n=this.matrix[this.rowByVarIndex[i]];if(0===t.priority){var o=this.matrix[0];for(a=0;a<=r;a+=1)o[a]+=e*n[a]}else{var h=this.objectivesByPriority[t.priority].reducedCosts;for(a=0;a<=r;a+=1)h[a]+=e*n[a]}}else this.matrix[0][s]-=e},r.prototype.addConstraint=function(t){var e=t.isUpperBound?1:-1,i=this.height,r=this.matrix[i];void 0===r&&(r=this.matrix[0].slice(),this.matrix[i]=r);for(var s=this.width-1,a=0;a<=s;a+=1)r[a]=0;r[this.rhsColumn]=e*t.rhs;for(var n=t.terms,o=n.length,h=0;h<o;h+=1){var l=n[h],u=l.coefficient,d=l.variable.index,c=this.rowByVarIndex[d];if(-1===c)r[this.colByVarIndex[d]]+=e*u;else{var v=this.matrix[c];v[this.rhsColumn];for(a=0;a<=s;a+=1)r[a]-=e*u*v[a]}}var p=t.index;this.varIndexByRow[i]=p,this.rowByVarIndex[p]=i,this.colByVarIndex[p]=-1,this.height+=1},r.prototype.removeConstraint=function(t){var e=t.index,i=this.height-1,r=this._putInBase(e),s=this.matrix[i];this.matrix[i]=this.matrix[r],this.matrix[r]=s,this.varIndexByRow[r]=this.varIndexByRow[i],this.varIndexByRow[i]=-1,this.rowByVarIndex[e]=-1,this.availableIndexes[this.availableIndexes.length]=e,t.slack.index=-1,this.height-=1},r.prototype.addVariable=function(t){var e=this.height-1,i=this.width,r=!0===this.model.isMinimization?-t.cost:t.cost,s=t.priority,a=this.optionalObjectives.length;if(0<a)for(var n=0;n<a;n+=1)this.optionalObjectives[n].reducedCosts[i]=0;0===s?this.matrix[0][i]=r:(this.setOptionalObjective(s,i,r),this.matrix[0][i]=0);for(var o=1;o<=e;o+=1)this.matrix[o][i]=0;var h=t.index;this.varIndexByCol[i]=h,this.rowByVarIndex[h]=-1,this.colByVarIndex[h]=i,this.width+=1},r.prototype.removeVariable=function(t){var e=t.index,i=this._takeOutOfBase(e),r=this.width-1;if(i!==r){for(var s=this.height-1,a=0;a<=s;a+=1){var n=this.matrix[a];n[i]=n[r]}var o=this.optionalObjectives.length;if(0<o)for(var h=0;h<o;h+=1){var l=this.optionalObjectives[h].reducedCosts;l[i]=l[r]}var u=this.varIndexByCol[r];this.varIndexByCol[i]=u,this.colByVarIndex[u]=i}this.varIndexByCol[r]=-1,this.colByVarIndex[e]=-1,this.availableIndexes[this.availableIndexes.length]=e,t.index=-1,this.width-=1}},{"./Tableau.js":9}],15:[function(t,e,i){t("./simplex.js"),t("./cuttingStrategies.js"),t("./dynamicModification.js"),t("./log.js"),t("./backup.js"),t("./branchingStrategies.js"),t("./integerProperties.js"),e.exports=t("./Tableau.js")},{"./Tableau.js":9,"./backup.js":10,"./branchingStrategies.js":12,"./cuttingStrategies.js":13,"./dynamicModification.js":14,"./integerProperties.js":16,"./log.js":17,"./simplex.js":18}],16:[function(t,e,i){var r=t("./Tableau.js");r.prototype.countIntegerValues=function(){for(var t=0,e=1;e<this.height;e+=1)if(this.variablesPerIndex[this.varIndexByRow[e]].isInteger){var i=this.matrix[e][this.rhsColumn];(i-=Math.floor(i))<this.precision&&-i<this.precision&&(t+=1)}return t},r.prototype.isIntegral=function(){for(var t=this.model.integerVariables,e=t.length,i=0;i<e;i++){var r=this.rowByVarIndex[t[i].index];if(-1!==r){var s=this.matrix[r][this.rhsColumn];if(Math.abs(s-Math.round(s))>this.precision)return!1}}return!0},r.prototype.computeFractionalVolume=function(t){for(var e=-1,i=1;i<this.height;i+=1)if(this.variablesPerIndex[this.varIndexByRow[i]].isInteger){var r=this.matrix[i][this.rhsColumn];if(r=Math.abs(r),Math.min(r-Math.floor(r),Math.floor(r+1))<this.precision){if(!t)return 0}else-1===e?e=r:e*=r}return-1===e?0:e}},{"./Tableau.js":9}],17:[function(t,e,i){t("./Tableau.js").prototype.log=function(t,e){console.log("****",t,"****"),console.log("Nb Variables",this.width-1),console.log("Nb Constraints",this.height-1),console.log("Basic Indexes",this.varIndexByRow),console.log("Non Basic Indexes",this.varIndexByCol),console.log("Rows",this.rowByVarIndex),console.log("Cols",this.colByVarIndex);var i,r,s,a,n,o,h,l,u,d,c,v="",p=[" "];for(r=1;r<this.width;r+=1)n=this.varIndexByCol[r],h=(o=void 0===(a=this.variablesPerIndex[n])?"c"+n:a.id).length,Math.abs(h-5),l=" ",u="\t",5<h?l+=" ":u+="\t",p[r]=l,v+=u+o;console.log(v);var f=this.matrix[this.costRowIndex],x="\t";for(i=1;i<this.width;i+=1)x+="\t",x+=p[i],x+=f[i].toFixed(5);for(x+="\t"+p[0]+f[0].toFixed(5),console.log(x+"\tZ"),s=1;s<this.height;s+=1){for(d=this.matrix[s],c="\t",r=1;r<this.width;r+=1)c+="\t"+p[r]+d[r].toFixed(5);c+="\t"+p[0]+d[0].toFixed(5),n=this.varIndexByRow[s],o=void 0===(a=this.variablesPerIndex[n])?"c"+n:a.id,console.log(c+"\t"+o)}console.log("");var b=this.optionalObjectives.length;if(0<b){console.log("    Optional objectives:");for(var m=0;m<b;m+=1){var y=this.optionalObjectives[m].reducedCosts,I="";for(i=1;i<this.width;i+=1)I+=y[i]<0?"":" ",I+=p[i],I+=y[i].toFixed(5);I+=(y[0]<0?"":" ")+p[0]+y[0].toFixed(5),console.log(I+" z"+m)}}return console.log("Feasible?",this.feasible),console.log("evaluation",this.evaluation),this}},{"./Tableau.js":9}],18:[function(t,e,i){var r=t("./Tableau.js");r.prototype.simplex=function(){return this.bounded=!0,this.phase1(),!0===this.feasible&&this.phase2(),this},r.prototype.phase1=function(){for(var t=this.model.checkForCycles,e=[],i=this.matrix,r=this.rhsColumn,s=this.width-1,a=this.height-1,n=0;;){for(var o=0,h=-this.precision,l=1;l<=a;l++){!0===this.unrestrictedVars[this.varIndexByRow[l]];var u=i[l][r];u<h&&(h=u,o=l)}if(0===o)return this.feasible=!0,n;for(var d=0,c=-1/0,v=i[0],p=i[o],f=1;f<=s;f++){var x=p[f];if(!0===this.unrestrictedVars[this.varIndexByCol[f]]||x<-this.precision){var b=-v[f]/x;c<b&&(c=b,d=f)}}if(0===d)return this.feasible=!1,n;if(t){e.push([this.varIndexByRow[o],this.varIndexByCol[d]]);var m=this.checkForCycles(e);if(0<m.length)return this.model.messages.push("Cycle in phase 1"),this.model.messages.push("Start :"+m[0]),this.model.messages.push("Length :"+m[1]),this.feasible=!1,n}this.pivot(o,d),n+=1}},r.prototype.phase2=function(){for(var t,e,i=this.model.checkForCycles,r=[],s=this.matrix,a=this.rhsColumn,n=this.width-1,o=this.height-1,h=this.precision,l=this.optionalObjectives.length,u=null,d=0;;){var c=s[this.costRowIndex];0<l&&(u=[]);for(var v=0,p=h,f=!1,x=1;x<=n;x++)t=c[x],e=!0===this.unrestrictedVars[this.varIndexByCol[x]],0<l&&-h<t&&t<h?u.push(x):e&&t<0?p<-t&&(p=-t,v=x,f=!0):p<t&&(p=t,v=x,f=!1);if(0<l)for(var b=0;0===v&&0<u.length&&b<l;){var m=[],y=this.optionalObjectives[b].reducedCosts;p=h;for(var I=0;I<u.length;I++)t=y[x=u[I]],e=!0===this.unrestrictedVars[this.varIndexByCol[x]],-h<t&&t<h?m.push(x):e&&t<0?p<-t&&(p=-t,v=x,f=!0):p<t&&(p=t,v=x,f=!1);u=m,b+=1}if(0===v)return this.setEvaluation(),this.simplexIters+=1,d;for(var g=0,w=1/0,C=(this.varIndexByRow,1);C<=o;C++){var B=s[C],V=B[a],j=B[v];if(!(-h<j&&j<h)){if(0<j&&V<h&&-h<V){w=0,g=C;break}var O=f?-V/j:V/j;h<O&&O<w&&(w=O,g=C)}}if(w===1/0)return this.evaluation=-1/0,this.bounded=!1,this.unboundedVarIndex=this.varIndexByCol[v],d;if(i){r.push([this.varIndexByRow[g],this.varIndexByCol[v]]);var R=this.checkForCycles(r);if(0<R.length)return this.model.messages.push("Cycle in phase 2"),this.model.messages.push("Start :"+R[0]),this.model.messages.push("Length :"+R[1]),this.feasible=!1,d}this.pivot(g,v,!0),d+=1}};var y=[];r.prototype.pivot=function(t,e){var i=this.matrix,r=i[t][e],s=this.height-1,a=this.width-1,n=this.varIndexByRow[t],o=this.varIndexByCol[e];this.varIndexByRow[t]=o,this.varIndexByCol[e]=n,this.rowByVarIndex[o]=t,this.rowByVarIndex[n]=-1,this.colByVarIndex[o]=-1,this.colByVarIndex[n]=e;for(var h,l,u,d=i[t],c=0,v=0;v<=a;v++)-1e-16<=d[v]&&d[v]<=1e-16?d[v]=0:(d[v]/=r,y[c]=v,c+=1);d[e]=1/r;this.precision;for(var p=0;p<=s;p++)if(p!==t&&!(-1e-16<=i[p][e]&&i[p][e]<=1e-16)){var f=i[p];if(-1e-16<=(h=f[e])&&h<=1e-16)0!==h&&(f[e]=0);else{for(l=0;l<c;l++)-1e-16<=(u=d[v=y[l]])&&u<=1e-16?0!==u&&(d[v]=0):f[v]=f[v]-h*u;f[e]=-h/r}}var x=this.optionalObjectives.length;if(0<x)for(var b=0;b<x;b+=1){var m=this.optionalObjectives[b].reducedCosts;if(0!==(h=m[e])){for(l=0;l<c;l++)0!==(u=d[v=y[l]])&&(m[v]=m[v]-h*u);m[e]=-h/r}}},r.prototype.checkForCycles=function(t){for(var e=0;e<t.length-1;e++)for(var i=e+1;i<t.length;i++){var r=t[e],s=t[i];if(r[0]===s[0]&&r[1]===s[1]){if(i-e>t.length-i)break;for(var a=!0,n=1;n<i-e;n++){var o=t[e+n],h=t[i+n];if(o[0]!==h[0]||o[1]!==h[1]){a=!1;break}}if(a)return[e,i-e]}}return[]}},{"./Tableau.js":9}],19:[function(t,e,i){i.CleanObjectiveAttributes=function(t){var e,i,r;if("string"==typeof t.optimize){if(t.constraints[t.optimize]){for(i in e=Math.random(),t.variables)t.variables[i][t.optimize]&&(t.variables[i][e]=t.variables[i][t.optimize]);return t.constraints[e]=t.constraints[t.optimize],delete t.constraints[t.optimize],t}return t}for(r in t.optimize)if(t.constraints[r])if("equal"===t.constraints[r])delete t.optimize[r];else{for(i in e=Math.random(),t.variables)t.variables[i][r]&&(t.variables[i][e]=t.variables[i][r]);t.constraints[e]=t.constraints[r],delete t.constraints[r]}return t}},{}],20:[function(t,e,i){function s(t,e,i,r){this.id=t,this.cost=e,this.index=i,this.value=0,this.priority=r}function r(t,e,i,r){s.call(this,t,e,i,r)}function a(t,e){s.call(this,t,0,e,0)}function n(t,e){this.variable=t,this.coefficient=e}function o(t,e,i){return 0===i||"required"===i?null:(e=e||1,i=i||1,!1===t.isMinimization&&(e=-e),t.addVariable(e,"r"+t.relaxationIndex++,!1,!1,i))}function h(t,e,i,r){this.slack=new a("s"+i,i),this.index=i,this.model=r,this.rhs=t,this.isUpperBound=e,this.terms=[],this.termsByVarIndex={},this.relaxation=null}function l(t,e){this.upperBound=t,this.lowerBound=e,this.model=t.model,this.rhs=t.rhs,this.relaxation=null}a.prototype.isSlack=r.prototype.isInteger=!0,h.prototype.addTerm=function(t,e){var i=e.index,r=this.termsByVarIndex[i];if(void 0===r)r=new n(e,t),this.termsByVarIndex[i]=r,this.terms.push(r),!0===this.isUpperBound&&(t=-t),this.model.updateConstraintCoefficient(this,e,t);else{var s=r.coefficient+t;this.setVariableCoefficient(s,e)}return this},h.prototype.removeTerm=function(t){return this},h.prototype.setRightHandSide=function(t){if(t!==this.rhs){var e=t-this.rhs;!0===this.isUpperBound&&(e=-e),this.rhs=t,this.model.updateRightHandSide(this,e)}return this},h.prototype.setVariableCoefficient=function(t,e){var i=e.index;if(-1!==i){var r=this.termsByVarIndex[i];if(void 0===r)this.addTerm(t,e);else if(t!==r.coefficient){var s=t-r.coefficient;!0===this.isUpperBound&&(s=-s),r.coefficient=t,this.model.updateConstraintCoefficient(this,e,s)}return this}console.warn("[Constraint.setVariableCoefficient] Trying to change coefficient of inexistant variable.")},h.prototype.relax=function(t,e){this.relaxation=o(this.model,t,e),this._relax(this.relaxation)},h.prototype._relax=function(t){null!==t&&(this.isUpperBound?this.setVariableCoefficient(-1,t):this.setVariableCoefficient(1,t))},l.prototype.isEquality=!0,l.prototype.addTerm=function(t,e){return this.upperBound.addTerm(t,e),this.lowerBound.addTerm(t,e),this},l.prototype.removeTerm=function(t){return this.upperBound.removeTerm(t),this.lowerBound.removeTerm(t),this},l.prototype.setRightHandSide=function(t){this.upperBound.setRightHandSide(t),this.lowerBound.setRightHandSide(t),this.rhs=t},l.prototype.relax=function(t,e){this.relaxation=o(this.model,t,e),this.upperBound.relaxation=this.relaxation,this.upperBound._relax(this.relaxation),this.lowerBound.relaxation=this.relaxation,this.lowerBound._relax(this.relaxation)},e.exports={Constraint:h,Variable:s,IntegerVariable:r,SlackVariable:a,Equality:l,Term:n}},{}],21:[function(h,t,e){function i(){"use strict";this.Model=l,this.branchAndCut=s,this.Constraint=n,this.Variable=o,this.Numeral=d,this.Term=c,this.Tableau=r,this.lastSolvedModel=null,this.External=v,this.Solve=function(t,e,i,r){if(r)for(var s in u)t=u[s](t);if(!t)throw new Error("Solver requires a model to operate on");if("object"==typeof t.optimize&&Object.keys(1<t.optimize))return h("./Polyopt")(this,t);if(t.external){var a=Object.keys(v);if(a=JSON.stringify(a),!t.external.solver)throw new Error("The model you provided has an 'external' object that doesn't have a solver attribute. Use one of the following:"+a);if(!v[t.external.solver])throw new Error("No support (yet) for "+t.external.solver+". Please use one of these instead:"+a);return v[t.external.solver].solve(t)}t instanceof l==!1&&(t=new l(e).loadJson(t));var n=t.solve();if(this.lastSolvedModel=t,n.solutionSet=n.generateSolutionSet(),i)return n;var o={};return o.feasible=n.feasible,o.result=n.evaluation,o.bounded=n.bounded,n._tableau.__isIntegral&&(o.isIntegral=!0),Object.keys(n.solutionSet).forEach(function(t){0!==n.solutionSet[t]&&(o[t]=n.solutionSet[t])}),o},this.ReformatLP=h("./External/lpsolve/Reformat.js"),this.MultiObjective=function(t){return h("./Polyopt")(this,t)}}var r=h("./Tableau/index.js"),l=h("./Model"),s=h("./Tableau/branchAndCut"),a=h("./expressions.js"),u=h("./Validation"),n=a.Constraint,o=a.Variable,d=a.Numeral,c=a.Term,v=h("./External/main.js");"function"==typeof define?define([],function(){return new i}):"object"==typeof window?window.solver=new i:"object"==typeof self&&(self.solver=new i),t.exports=new i},{"./External/lpsolve/Reformat.js":2,"./External/main.js":4,"./Model":5,"./Polyopt":6,"./Tableau/branchAndCut":11,"./Tableau/index.js":15,"./Validation":19,"./expressions.js":20}]},{},[21]);
+//# sourceMappingURL=solver.js.map</script>
+<script>
+var D = {"CAP":{"B":750,"L":1100,"S":500,"D":1100},"MINCAL":{"B":300,"L":500,"S":60,"D":500},"days":{"mnv":{"Mon":[["B","Idli (1 pc, 50 g)",68,3.2,50,6],["B","Ulundu vada (1 pc, 40 g)",124,5.5,40,3],["B","Sambar (1 katori, 150 g)",90,4.0,150,2],["B","Mixed fruits (1 bowl, 100 g)",60,0.7,100,1],["B","Boiled egg (1)",78,6.3,50,1],["B","Bread slice (30 g)",80,2.5,30,4],["B","Butter portion (10 g)",72,0.1,10,4],["B","Jam portion (15 g)",40,0.0,15,2],["B","Tea / coffee (1 cup, 180 ml)",30,0.9,180,2],["B","Milk (1 glass, 200 ml)",122,6.6,200,2],["L","Roti (1 pc, 40 g)",112,2.9,40,5],["L","Plain rice (1 katori, 150 g)",195,4.0,150,2],["L","Dal (1 katori, 150 g)",146,7.2,150,2],["L","Vegetable sabzi (1 katori, 100 g)",100,2.5,100,4],["L","Bisi bele bhat (1 plate, 250 g)",300,8.0,250,1],["L","Curd (1 katori, 100 g)",62,3.7,100,2],["L","Fruit kesari (50 g)",150,1.0,50,1],["S","Sprouts chat (1 plate, 100 g)",110,7.0,100,2],["S","Tea / coffee (1 cup, 180 ml)",30,0.9,180,2],["S","Milk (1 glass, 200 ml)",122,6.6,200,2],["D","Roti (1 pc, 40 g)",112,2.9,40,5],["D","Plain rice (1 katori, 150 g)",195,4.0,150,2],["D","Dal (1 katori, 150 g)",146,7.2,150,2],["D","Egg curry (2 eggs + gravy, 150 g)",246,12.6,150,2],["D","Curd rice (1 katori, 150 g)",160,4.5,150,1]],"Tue":[["B","Poha (1 plate, 150 g)",204,4.1,150,2],["B","Jalebi (50 g)",150,1.0,50,1],["B","Banana / fruit (1, 100 g)",90,1.1,100,2],["B","Boiled egg (1)",78,6.3,50,1],["B","Bread slice (30 g)",80,2.5,30,4],["B","Butter portion (10 g)",72,0.1,10,4],["B","Jam portion (15 g)",40,0.0,15,2],["B","Tea / coffee (1 cup, 180 ml)",30,0.9,180,2],["B","Milk (1 glass, 200 ml)",122,6.6,200,2],["L","Roti (1 pc, 40 g)",112,2.9,40,5],["L","Plain rice (1 katori, 150 g)",195,4.0,150,2],["L","Rajma curry (1 katori, 150 g)",132,7.1,150,2],["L","Matki usal (1 katori, 150 g)",140,8.0,150,2],["L","Vegetable sabzi (1 katori, 100 g)",100,2.5,100,4],["L","Buttermilk (1 glass, 200 ml)",40,2.0,200,2],["S","Vegetable cutlet (2 pc, 80 g)",170,3.5,80,2],["S","Tea / coffee (1 cup, 180 ml)",30,0.9,180,2],["S","Milk (1 glass, 200 ml)",122,6.6,200,2],["D","Roti (1 pc, 40 g)",112,2.9,40,5],["D","Plain rice (1 katori, 150 g)",195,4.0,150,2],["D","Jeera rice (1 katori, 150 g)",215,4.0,150,2],["D","Dal (1 katori, 150 g)",146,7.2,150,2],["D","Vegetable sabzi (1 katori, 100 g)",100,2.5,100,2],["D","Curd rice (1 katori, 150 g)",160,4.5,150,1]],"Wed":[["B","Misal pav (1 plate, 140 g)",312,10.2,140,2],["B","Mixed fruits (1 bowl, 100 g)",60,0.7,100,1],["B","Boiled egg (1)",78,6.3,50,1],["B","Bread slice (30 g)",80,2.5,30,4],["B","Butter portion (10 g)",72,0.1,10,4],["B","Jam portion (15 g)",40,0.0,15,2],["B","Tea / coffee (1 cup, 180 ml)",30,0.9,180,2],["B","Milk (1 glass, 200 ml)",122,6.6,200,2],["L","Roti (1 pc, 40 g)",112,2.9,40,5],["L","Plain rice (1 katori, 150 g)",195,4.0,150,2],["L","Dal (1 katori, 150 g)",146,7.2,150,2],["L","Vegetable sabzi (1 katori, 100 g)",100,2.5,100,2],["L","Sambar (1 katori, 150 g)",90,4.0,150,2],["L","Curd (1 katori, 100 g)",62,3.7,100,2],["L","Kheer (1 katori, 100 g)",130,3.0,100,1],["S","Dahi vada (2 pc, 150 g)",230,7.0,150,1],["S","Tea / coffee (1 cup, 180 ml)",30,0.9,180,2],["S","Milk (1 glass, 200 ml)",122,6.6,200,2],["D","Roti (1 pc, 40 g)",112,2.9,40,5],["D","Plain rice (1 katori, 150 g)",195,4.0,150,2],["D","Dal (1 katori, 150 g)",146,7.2,150,2],["D","Chicken curry (1 katori, 150 g)",160,15.7,150,2],["D","Curd rice (1 katori, 150 g)",160,4.5,150,1]],"Thu":[["B","Paratha (1 pc, 50 g)",182,3.2,50,3],["B","Curd (1 katori, 100 g)",62,3.7,100,2],["B","Banana / fruit (1, 100 g)",90,1.1,100,2],["B","Boiled egg (1)",78,6.3,50,1],["B","Bread slice (30 g)",80,2.5,30,4],["B","Butter portion (10 g)",72,0.1,10,4],["B","Jam portion (15 g)",40,0.0,15,2],["B","Tea / coffee (1 cup, 180 ml)",30,0.9,180,2],["B","Milk (1 glass, 200 ml)",122,6.6,200,2],["L","Roti (1 pc, 40 g)",112,2.9,40,5],["L","Plain rice (1 katori, 150 g)",195,4.0,150,2],["L","Dal (1 katori, 150 g)",146,7.2,150,2],["L","Vegetable sabzi (1 katori, 100 g)",100,2.5,100,6],["L","Buttermilk (1 glass, 200 ml)",40,2.0,200,2],["S","Bhel puri (1 plate, 100 g)",180,3.5,100,2],["S","Tea / coffee (1 cup, 180 ml)",30,0.9,180,2],["S","Milk (1 glass, 200 ml)",122,6.6,200,2],["D","Roti (1 pc, 40 g)",112,2.9,40,5],["D","Plain rice (1 katori, 150 g)",195,4.0,150,2],["D","Dal (1 katori, 150 g)",146,7.2,150,2],["D","Egg curry (2 eggs + gravy, 150 g)",246,12.6,150,2],["D","Curd rice (1 katori, 150 g)",160,4.5,150,1]],"Fri":[["B","Uttapam (1 pc, 88 g)",160,4.0,88,3],["B","Sambar (1 katori, 150 g)",90,4.0,150,2],["B","Banana / fruit (1, 100 g)",90,1.1,100,2],["B","Egg bhurji (2 eggs, 100 g)",200,12.6,100,1],["B","Bread slice (30 g)",80,2.5,30,4],["B","Butter portion (10 g)",72,0.1,10,4],["B","Jam portion (15 g)",40,0.0,15,2],["B","Tea / coffee (1 cup, 180 ml)",30,0.9,180,2],["B","Milk (1 glass, 200 ml)",122,6.6,200,2],["L","Roti (1 pc, 40 g)",112,2.9,40,5],["L","Plain rice (1 katori, 150 g)",195,4.0,150,2],["L","Chole masala (1 katori, 150 g)",207,9.0,150,2],["L","Dal (1 katori, 150 g)",146,7.2,150,2],["L","Vegetable sabzi (1 katori, 100 g)",100,2.5,100,2],["L","Curd (1 katori, 100 g)",62,3.7,100,2],["L","Gulab jamun (1 pc, 40 g)",150,1.5,40,2],["S","Mirchi bhajji (2 pc, 80 g)",200,4.0,80,2],["S","Tea / coffee (1 cup, 180 ml)",30,0.9,180,2],["S","Milk (1 glass, 200 ml)",122,6.6,200,2],["D","Roti (1 pc, 40 g)",112,2.9,40,5],["D","Plain rice (1 katori, 150 g)",195,4.0,150,2],["D","Dal (1 katori, 150 g)",146,7.2,150,2],["D","Chicken makhani (1 katori, 150 g)",230,15.7,150,2],["D","Curd rice (1 katori, 150 g)",160,4.5,150,1]]},"mv":{"Mon":[["B","Idli (1 pc, 50 g)",68,3.2,50,6],["B","Ulundu vada (1 pc, 40 g)",124,5.5,40,3],["B","Sambar (1 katori, 150 g)",90,4.0,150,2],["B","Mixed fruits (1 bowl, 100 g)",60,0.7,100,1],["B","Steamed sprouts (1 katori, 100 g)",105,8.0,100,2],["B","Bread slice (30 g)",80,2.5,30,4],["B","Butter portion (10 g)",72,0.1,10,4],["B","Jam portion (15 g)",40,0.0,15,2],["B","Tea / coffee (1 cup, 180 ml)",30,0.9,180,2],["B","Milk (1 glass, 200 ml)",122,6.6,200,2],["L","Roti (1 pc, 40 g)",112,2.9,40,5],["L","Plain rice (1 katori, 150 g)",195,4.0,150,2],["L","Dal (1 katori, 150 g)",146,7.2,150,2],["L","Vegetable sabzi (1 katori, 100 g)",100,2.5,100,4],["L","Bisi bele bhat (1 plate, 250 g)",300,8.0,250,1],["L","Curd (1 katori, 100 g)",62,3.7,100,2],["L","Fruit kesari (50 g)",150,1.0,50,1],["S","Sprouts chat (1 plate, 100 g)",110,7.0,100,2],["S","Tea / coffee (1 cup, 180 ml)",30,0.9,180,2],["S","Milk (1 glass, 200 ml)",122,6.6,200,2],["D","Roti (1 pc, 40 g)",112,2.9,40,5],["D","Plain rice (1 katori, 150 g)",195,4.0,150,2],["D","Dal (1 katori, 150 g)",146,7.2,150,2],["D","Vegetable sabzi (1 katori, 100 g)",100,2.5,100,2],["D","Curd rice (1 katori, 150 g)",160,4.5,150,1]],"Tue":[["B","Poha (1 plate, 150 g)",204,4.1,150,2],["B","Jalebi (50 g)",150,1.0,50,1],["B","Banana / fruit (1, 100 g)",90,1.1,100,2],["B","Steamed sprouts (1 katori, 100 g)",105,8.0,100,2],["B","Bread slice (30 g)",80,2.5,30,4],["B","Butter portion (10 g)",72,0.1,10,4],["B","Jam portion (15 g)",40,0.0,15,2],["B","Tea / coffee (1 cup, 180 ml)",30,0.9,180,2],["B","Milk (1 glass, 200 ml)",122,6.6,200,2],["L","Roti (1 pc, 40 g)",112,2.9,40,5],["L","Plain rice (1 katori, 150 g)",195,4.0,150,2],["L","Rajma curry (1 katori, 150 g)",132,7.1,150,2],["L","Matki usal (1 katori, 150 g)",140,8.0,150,2],["L","Vegetable sabzi (1 katori, 100 g)",100,2.5,100,4],["L","Buttermilk (1 glass, 200 ml)",40,2.0,200,2],["S","Vegetable cutlet (2 pc, 80 g)",170,3.5,80,2],["S","Tea / coffee (1 cup, 180 ml)",30,0.9,180,2],["S","Milk (1 glass, 200 ml)",122,6.6,200,2],["D","Roti (1 pc, 40 g)",112,2.9,40,5],["D","Plain rice (1 katori, 150 g)",195,4.0,150,2],["D","Jeera rice (1 katori, 150 g)",215,4.0,150,2],["D","Dal (1 katori, 150 g)",146,7.2,150,2],["D","Vegetable sabzi (1 katori, 100 g)",100,2.5,100,2],["D","Curd rice (1 katori, 150 g)",160,4.5,150,1]],"Wed":[["B","Misal pav (1 plate, 140 g)",312,10.2,140,2],["B","Mixed fruits (1 bowl, 100 g)",60,0.7,100,1],["B","Steamed sprouts (1 katori, 100 g)",105,8.0,100,2],["B","Bread slice (30 g)",80,2.5,30,4],["B","Butter portion (10 g)",72,0.1,10,4],["B","Jam portion (15 g)",40,0.0,15,2],["B","Tea / coffee (1 cup, 180 ml)",30,0.9,180,2],["B","Milk (1 glass, 200 ml)",122,6.6,200,2],["L","Roti (1 pc, 40 g)",112,2.9,40,5],["L","Plain rice (1 katori, 150 g)",195,4.0,150,2],["L","Dal (1 katori, 150 g)",146,7.2,150,2],["L","Vegetable sabzi (1 katori, 100 g)",100,2.5,100,2],["L","Sambar (1 katori, 150 g)",90,4.0,150,2],["L","Curd (1 katori, 100 g)",62,3.7,100,2],["L","Kheer (1 katori, 100 g)",130,3.0,100,1],["S","Dahi vada (2 pc, 150 g)",230,7.0,150,1],["S","Tea / coffee (1 cup, 180 ml)",30,0.9,180,2],["S","Milk (1 glass, 200 ml)",122,6.6,200,2],["D","Roti (1 pc, 40 g)",112,2.9,40,5],["D","Plain rice (1 katori, 150 g)",195,4.0,150,2],["D","Dal (1 katori, 150 g)",146,7.2,150,2],["D","Paneer gravy dish (1 katori, 150 g)",240,11.5,150,2],["D","Curd rice (1 katori, 150 g)",160,4.5,150,1]],"Thu":[["B","Paratha (1 pc, 50 g)",182,3.2,50,3],["B","Curd (1 katori, 100 g)",62,3.7,100,2],["B","Banana / fruit (1, 100 g)",90,1.1,100,2],["B","Sprouts chat (1 plate, 100 g)",110,7.0,100,2],["B","Bread slice (30 g)",80,2.5,30,4],["B","Butter portion (10 g)",72,0.1,10,4],["B","Jam portion (15 g)",40,0.0,15,2],["B","Tea / coffee (1 cup, 180 ml)",30,0.9,180,2],["B","Milk (1 glass, 200 ml)",122,6.6,200,2],["L","Roti (1 pc, 40 g)",112,2.9,40,5],["L","Plain rice (1 katori, 150 g)",195,4.0,150,2],["L","Dal (1 katori, 150 g)",146,7.2,150,2],["L","Vegetable sabzi (1 katori, 100 g)",100,2.5,100,6],["L","Buttermilk (1 glass, 200 ml)",40,2.0,200,2],["S","Bhel puri (1 plate, 100 g)",180,3.5,100,2],["S","Tea / coffee (1 cup, 180 ml)",30,0.9,180,2],["S","Milk (1 glass, 200 ml)",122,6.6,200,2],["D","Roti (1 pc, 40 g)",112,2.9,40,5],["D","Plain rice (1 katori, 150 g)",195,4.0,150,2],["D","Dal (1 katori, 150 g)",146,7.2,150,2],["D","Chole masala (1 katori, 150 g)",207,9.0,150,2],["D","Curd rice (1 katori, 150 g)",160,4.5,150,1]],"Fri":[["B","Uttapam (1 pc, 88 g)",160,4.0,88,3],["B","Sambar (1 katori, 150 g)",90,4.0,150,2],["B","Banana / fruit (1, 100 g)",90,1.1,100,2],["B","Paneer bhurji (100 g)",240,14.5,100,1],["B","Bread slice (30 g)",80,2.5,30,4],["B","Butter portion (10 g)",72,0.1,10,4],["B","Jam portion (15 g)",40,0.0,15,2],["B","Tea / coffee (1 cup, 180 ml)",30,0.9,180,2],["B","Milk (1 glass, 200 ml)",122,6.6,200,2],["L","Roti (1 pc, 40 g)",112,2.9,40,5],["L","Plain rice (1 katori, 150 g)",195,4.0,150,2],["L","Chole masala (1 katori, 150 g)",207,9.0,150,2],["L","Dal (1 katori, 150 g)",146,7.2,150,2],["L","Vegetable sabzi (1 katori, 100 g)",100,2.5,100,2],["L","Curd (1 katori, 100 g)",62,3.7,100,2],["L","Gulab jamun (1 pc, 40 g)",150,1.5,40,2],["S","Mirchi bhajji (2 pc, 80 g)",200,4.0,80,2],["S","Tea / coffee (1 cup, 180 ml)",30,0.9,180,2],["S","Milk (1 glass, 200 ml)",122,6.6,200,2],["D","Roti (1 pc, 40 g)",112,2.9,40,5],["D","Plain rice (1 katori, 150 g)",195,4.0,150,2],["D","Dal (1 katori, 150 g)",146,7.2,150,2],["D","Paneer gravy dish (1 katori, 150 g)",240,11.5,150,2],["D","Curd rice (1 katori, 150 g)",160,4.5,150,1]]},"jmb":{"Mon":[["B","Poha (1 plate, 150 g)",204,4.1,150,2],["B","Jalebi (50 g)",150,1.0,50,1],["B","Steamed sprouts (1 katori, 100 g)",105,8.0,100,2],["B","Banana / fruit (1, 100 g)",90,1.1,100,2],["B","Bread slice (30 g)",80,2.5,30,4],["B","Butter portion (10 g)",72,0.1,10,4],["B","Jam portion (15 g)",40,0.0,15,2],["B","Tea / coffee (1 cup, 180 ml)",30,0.9,180,2],["B","Milk (1 glass, 200 ml)",122,6.6,200,2],["L","Roti (1 pc, 40 g)",112,2.9,40,5],["L","Plain rice (1 katori, 150 g)",195,4.0,150,2],["L","Dal (1 katori, 150 g)",146,7.2,150,4],["L","Vegetable sabzi (1 katori, 100 g)",100,2.5,100,2],["L","Boondi sweet (50 g)",220,2.0,50,1],["L","Buttermilk (1 glass, 200 ml)",40,2.0,200,2],["S","Vada pav (1, 150 g)",290,9.0,150,2],["S","Tea / coffee (1 cup, 180 ml)",30,0.9,180,2],["S","Milk (1 glass, 200 ml)",122,6.6,200,2],["D","Roti (1 pc, 40 g)",112,2.9,40,5],["D","Jeera rice (1 katori, 150 g)",215,4.0,150,2],["D","Dal (1 katori, 150 g)",146,7.2,150,2],["D","Paneer gravy dish (1 katori, 150 g)",240,11.5,150,2]],"Tue":[["B","Misal pav (1 plate, 140 g)",312,10.2,140,2],["B","Daliya (1 bowl, 150 g)",167,5.4,150,1],["B","Steamed sprouts (1 katori, 100 g)",105,8.0,100,2],["B","Banana / fruit (1, 100 g)",90,1.1,100,2],["B","Bread slice (30 g)",80,2.5,30,4],["B","Butter portion (10 g)",72,0.1,10,4],["B","Jam portion (15 g)",40,0.0,15,2],["B","Tea / coffee (1 cup, 180 ml)",30,0.9,180,2],["B","Milk (1 glass, 200 ml)",122,6.6,200,2],["L","Roti (1 pc, 40 g)",112,2.9,40,5],["L","Jeera rice (1 katori, 150 g)",215,4.0,150,2],["L","Rajma curry (1 katori, 150 g)",132,7.1,150,2],["L","Raita (1 katori, 100 g)",80,3.7,100,1],["S","Veg noodles (1 plate, 350 g)",372,11.0,350,1],["S","Tea / coffee (1 cup, 180 ml)",30,0.9,180,2],["S","Milk (1 glass, 200 ml)",122,6.6,200,2],["D","Roti (1 pc, 40 g)",112,2.9,40,5],["D","Plain rice (1 katori, 150 g)",195,4.0,150,2],["D","Dal (1 katori, 150 g)",146,7.2,150,2],["D","Soya-chunk masala (1 katori, 150 g)",160,15.0,150,2],["D","Vegetable sabzi (1 katori, 100 g)",100,2.5,100,2]],"Wed":[["B","Paratha (1 pc, 50 g)",182,3.2,50,3],["B","Curd (1 katori, 100 g)",62,3.7,100,2],["B","Steamed sprouts (1 katori, 100 g)",105,8.0,100,2],["B","Mixed fruits (1 bowl, 100 g)",60,0.7,100,1],["B","Bread slice (30 g)",80,2.5,30,4],["B","Butter portion (10 g)",72,0.1,10,4],["B","Jam portion (15 g)",40,0.0,15,2],["B","Tea / coffee (1 cup, 180 ml)",30,0.9,180,2],["B","Milk (1 glass, 200 ml)",122,6.6,200,2],["L","Roti (1 pc, 40 g)",112,2.9,40,5],["L","Plain rice (1 katori, 150 g)",195,4.0,150,2],["L","Vegetable sabzi (1 katori, 100 g)",100,2.5,100,4],["L","Dal (1 katori, 150 g)",146,7.2,150,2],["L","Raita (1 katori, 100 g)",80,3.7,100,1],["L","Chana poriyal (50 g)",130,6.0,50,1],["S","Dabeli (1, 120 g)",250,6.0,120,2],["S","Tea / coffee (1 cup, 180 ml)",30,0.9,180,2],["S","Milk (1 glass, 200 ml)",122,6.6,200,2],["D","Roti (1 pc, 40 g)",112,2.9,40,5],["D","Jeera rice (1 katori, 150 g)",215,4.0,150,2],["D","Dal (1 katori, 150 g)",146,7.2,150,2],["D","Paneer gravy dish (1 katori, 150 g)",240,11.5,150,2],["D","Buttermilk (1 glass, 200 ml)",40,2.0,200,2]],"Thu":[["B","Idli (1 pc, 50 g)",68,3.2,50,6],["B","Ulundu vada (1 pc, 40 g)",124,5.5,40,3],["B","Sambar (1 katori, 150 g)",90,4.0,150,2],["B","Peanut chutney (30 g)",70,3.0,30,1],["B","Steamed sprouts (1 katori, 100 g)",105,8.0,100,2],["B","Mixed fruits (1 bowl, 100 g)",60,0.7,100,1],["B","Bread slice (30 g)",80,2.5,30,4],["B","Butter portion (10 g)",72,0.1,10,4],["B","Jam portion (15 g)",40,0.0,15,2],["B","Tea / coffee (1 cup, 180 ml)",30,0.9,180,2],["B","Milk (1 glass, 200 ml)",122,6.6,200,2],["L","Roti (1 pc, 40 g)",112,2.9,40,5],["L","Jeera rice (1 katori, 150 g)",215,4.0,150,2],["L","Dal makhani (1 katori, 150 g)",190,9.0,150,2],["L","Vegetable sabzi (1 katori, 100 g)",100,2.5,100,2],["L","Curd (1 katori, 100 g)",62,3.7,100,2],["L","Gulab jamun (1 pc, 40 g)",150,1.5,40,2],["S","Dhokla (3 pc, 100 g)",160,6.0,100,2],["S","Tea / coffee (1 cup, 180 ml)",30,0.9,180,2],["S","Milk (1 glass, 200 ml)",122,6.6,200,2],["D","Roti (1 pc, 40 g)",112,2.9,40,5],["D","Plain rice (1 katori, 150 g)",195,4.0,150,2],["D","Dal (1 katori, 150 g)",146,7.2,150,2],["D","Paneer gravy dish (1 katori, 150 g)",240,11.5,150,2],["D","Curd (1 katori, 100 g)",62,3.7,100,2]],"Fri":[["B","Uttapam (1 pc, 88 g)",160,4.0,88,3],["B","Sambar (1 katori, 150 g)",90,4.0,150,2],["B","Steamed sprouts (1 katori, 100 g)",105,8.0,100,2],["B","Banana / fruit (1, 100 g)",90,1.1,100,2],["B","Bread slice (30 g)",80,2.5,30,4],["B","Butter portion (10 g)",72,0.1,10,4],["B","Jam portion (15 g)",40,0.0,15,2],["B","Tea / coffee (1 cup, 180 ml)",30,0.9,180,2],["B","Milk (1 glass, 200 ml)",122,6.6,200,2],["L","Roti (1 pc, 40 g)",112,2.9,40,5],["L","Gatta pulao rice (1 katori, 200 g)",280,8.0,200,1],["L","Vegetable sabzi (1 katori, 100 g)",100,2.5,100,4],["L","Raita (1 katori, 100 g)",80,3.7,100,1],["S","Dahi papdi chaat (1 plate, 150 g)",250,7.0,150,1],["S","Tea / coffee (1 cup, 180 ml)",30,0.9,180,2],["S","Milk (1 glass, 200 ml)",122,6.6,200,2],["D","Roti (1 pc, 40 g)",112,2.9,40,5],["D","Plain rice (1 katori, 150 g)",195,4.0,150,2],["D","Dal (1 katori, 150 g)",146,7.2,150,2],["D","Chole masala (1 katori, 150 g)",207,9.0,150,2],["D","Paneer gravy dish (1 katori, 150 g)",240,11.5,150,2]]}}}
+;
+/* ================= helpers ================= */
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function nInt(x){ return Math.round(x).toLocaleString("en-US"); }
+function nProt(x){ return x.toFixed(1); }
+function nServ(x){ return (Math.round(x*10)/10).toString().replace(/\.0$/, ""); }
+function round10(x){ return Math.round(x/10)*10; }
+function splitName(full){
+  var m = full.match(/^(.*?)\s*\(([^)]*)\)\s*$/);
+  if (m) return {name:m[1], serving:m[2]};
+  return {name:full, serving:"–"};
+}
+var MEAL_LABEL = {B:"Breakfast", L:"Lunch", S:"Snacks", D:"Dinner"};
+var MESS_TIMES = {
+  mayuri:{B:"7:30 – 9:30", L:"12:15 – 14:30", S:"17:00 – 18:30", D:"19:15 – 21:15"},
+  jmb:{B:"7:30 – 9:15", L:"12:15 – 14:30", S:"17:00 – 18:30", D:"19:15 – 21:15"}
+};
+var DAY_LABEL = {Mon:"Monday", Tue:"Tuesday", Wed:"Wednesday", Thu:"Thursday", Fri:"Friday"};
+var DAYS = ["Mon","Tue","Wed","Thu","Fri"];
+
+/* ================= targets (Mifflin-St Jeor) ================= */
+function computeTargets(age, height, weight, sex, act, goal){
+  var BMR = 10*weight + 6.25*height - 5*age + (sex === "m" ? 5 : -161);
+  var TDEE = BMR * act;
+  var t = {BMR:BMR, TDEE:TDEE, goal:goal, weight:weight};
+  if (goal === "bulk"){
+    t.K = round10(TDEE + 400);
+    t.P = 2.0 * weight;
+  } else {
+    t.K = round10(TDEE - 500);
+    t.P = 1.6 * weight;
+    t.floor = round10(0.75 * TDEE);
+  }
+  return t;
+}
+
+/* ================= LP solve for one day's menu ================= */
+var CAP = D.CAP, MINCAL = D.MINCAL;
+function solvePlan(items, t){
+  var step = 0.5, cons = {}, vars = {}, ints = {};
+  ["B","L","S","D"].forEach(function(m){
+    cons["w"+m] = {max: CAP[m]};
+    cons["c"+m] = {min: MINCAL[m]};
+  });
+  if (t.goal === "bulk"){ cons.prot = {min: t.P}; cons.kc = {min: t.K}; }
+  else { cons.kc = {min: t.floor, max: t.K}; }
+  items.forEach(function(it, j){
+    var v = {};
+    v["w"+it[0]] = it[4]*step; v["c"+it[0]] = it[2]*step;
+    v.kc = it[2]*step; v.prot = it[3]*step; v["ub"+j] = 1;
+    v.obj = (t.goal === "bulk") ? it[4]*step : it[3]*step;
+    vars["x"+j] = v; ints["x"+j] = 1; cons["ub"+j] = {max: it[5]/step};
+  });
+  var r = solver.Solve({optimize:"obj", opType:(t.goal==="bulk"?"min":"max"),
+                        constraints:cons, variables:vars, ints:ints});
+  if (!r.feasible) return null;
+  return items.map(function(_, j){ return Math.round(r["x"+j] || 0) * step; });
+}
+
+function buildPlan(items, servings, messKey){
+  var meals = {B:[], L:[], S:[], D:[]};
+  var totalKcal = 0, totalProt = 0, totalWeight = 0;
+  items.forEach(function(it, j){
+    var s = servings[j];
+    if (s > 0){
+      var kcal = it[2]*s, prot = it[3]*s, weight = it[4]*s;
+      meals[it[0]].push({full:it[1], servings:s, kcal:kcal, prot:prot, weight:weight});
+      totalKcal += kcal; totalProt += prot; totalWeight += weight;
+    }
+  });
+  return {meals:meals, totalKcal:totalKcal, totalProt:totalProt, totalWeight:totalWeight, mess:messKey, items:items, servings:servings};
+}
+
+/* solve all 15 day/menu combos so comparisons are ready */
+function solveAll(t){
+  var out = {};
+  ["mnv","mv","jmb"].forEach(function(menuKey){
+    out[menuKey] = {};
+    DAYS.forEach(function(day){
+      var items = D.days[menuKey][day];
+      var serv = solvePlan(items, t);
+      out[menuKey][day] = serv ? buildPlan(items, serv, menuKey) : null;
+    });
+  });
+  return out;
+}
+
+function bestDay(plansByDay, goal){
+  var best = null, bestKey = null;
+  DAYS.forEach(function(day){
+    var p = plansByDay[day];
+    if (!p) return;
+    var score = goal === "bulk" ? p.totalWeight : p.totalProt;
+    var better = best === null || (goal === "bulk" ? score < best : score > best);
+    if (better){ best = score; bestKey = day; }
+  });
+  return bestKey;
+}
+
+/* ================= state ================= */
+var STATE = { form:null, targets:null, all:null, menuKey:null, messLabel:null };
+
+/* ================= routing =================
+   Views are switched purely by JS state (renderRoute), never by relying on
+   the browser to navigate to location.hash. Some contexts (a page loaded
+   from a data: URL, e.g. certain in-app previews) block anchor-triggered
+   navigation to a new #hash entirely, which would otherwise make every
+   link silently do nothing. We still try to reflect the route in the URL
+   with history.pushState/replaceState for bookmarking and back/forward,
+   but that is best-effort and wrapped so a failure there never blocks
+   the UI from switching views. */
+function currentHash(){
+  try { return (location.hash || "#home").replace("#", "") || "home"; }
+  catch(e){ return "home"; }
+}
+function setUrlHash(hash){
+  try {
+    if (history && history.pushState) history.pushState(null, "", "#" + hash);
+    else location.hash = hash;
+  } catch(e){ /* ignore: some contexts (e.g. a data: URL preview) forbid this */ }
+}
+function renderRoute(hash){
+  hash = hash || "home";
+  var views = {home:"view-home", planner:"view-planner", method:"view-planner", team:"view-planner", results:"view-results"};
+  var target = views[hash] || "view-home";
+  if (target === "view-results" && !STATE.all){ target = "view-planner"; hash = "planner"; }
+  ["view-home","view-planner","view-results"].forEach(function(id){
+    document.getElementById(id).hidden = (id !== target);
+  });
+  document.body.dataset.view = hash;
+  document.querySelectorAll("nav.primary a").forEach(function(a){
+    var nm = a.dataset.nav;
+    var current = (nm === hash) || (nm === "planner" && (hash === "planner"));
+    if (a.hasAttribute("aria-current")) a.removeAttribute("aria-current");
+    if (current) a.setAttribute("aria-current", "page");
+  });
+  if (hash === "method"){ var el = document.getElementById("methodCard"); if (el) el.scrollIntoView({behavior:"smooth", block:"start"}); }
+  else if (hash === "team"){ var el2 = document.getElementById("teamCard"); if (el2) el2.scrollIntoView({behavior:"smooth", block:"start"}); }
+  else { window.scrollTo(0,0); }
+}
+function goTo(hash){
+  setUrlHash(hash);
+  renderRoute(hash);
+}
+function route(){ renderRoute(currentHash()); }
+window.addEventListener("hashchange", route);
+window.addEventListener("popstate", route);
+document.addEventListener("click", function(e){
+  var a = e.target.closest && e.target.closest('a[href^="#"]');
+  if (!a) return;
+  var href = a.getAttribute("href");
+  if (!href || href === "#") return;
+  e.preventDefault();
+  goTo(href.slice(1));
+});
+window.addEventListener("DOMContentLoaded", function(){
+  route();
+  wireForm();
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    document.querySelectorAll("svg").forEach(function(svg){ if (svg.pauseAnimations) svg.pauseAnimations(); });
+  }
+});
+
+/* ================= form wiring ================= */
+function wireForm(){
+  var messSel = document.getElementById("mess");
+  var foodRadios = document.querySelectorAll('input[name="food"]');
+  var jmbHint = document.getElementById("jmbHint");
+  function syncFood(){
+    if (messSel.value === "jmb"){
+      foodRadios.forEach(function(r){ if (r.value === "v") r.checked = true; if (r.value === "nv") r.disabled = true; });
+      jmbHint.hidden = false;
+    } else {
+      foodRadios.forEach(function(r){ r.disabled = false; });
+      jmbHint.hidden = true;
+    }
+  }
+  messSel.addEventListener("change", syncFood);
+  syncFood();
+
+  document.getElementById("plannerForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var errEl = document.getElementById("formError");
+    errEl.textContent = "";
+    try{
+      var age = parseFloat(document.getElementById("age").value);
+      var height = parseFloat(document.getElementById("height").value);
+      var weight = parseFloat(document.getElementById("weight").value);
+      if (!age || !height || !weight){
+        errEl.textContent = "Please fill in your age, height and weight.";
+        return;
+      }
+      if (age < 15 || age > 60){ errEl.textContent = "Age must be between 15 and 60 years."; return; }
+      if (height < 120 || height > 220){ errEl.textContent = "Height must be between 120 and 220 cm."; return; }
+      if (weight < 30 || weight > 200){ errEl.textContent = "Weight must be between 30 and 200 kg."; return; }
+
+      var sex = document.getElementById("sex").value;
+      var act = parseFloat(document.getElementById("act").value);
+      var goal = document.querySelector('input[name="goal"]:checked').value;
+      var mess = messSel.value;
+      var food = document.querySelector('input[name="food"]:checked').value;
+      var day = document.getElementById("day").value;
+
+      var menuKey = mess === "jmb" ? "jmb" : (food === "v" ? "mv" : "mnv");
+      var messLabel = mess === "jmb" ? "JMB (veg)" : (food === "v" ? "Mayuri (veg)" : "Mayuri (non-veg)");
+
+      var t = computeTargets(age, height, weight, sex, act, goal);
+      var all = solveAll(t);
+
+      STATE.form = {age:age, height:height, weight:weight, sex:sex, act:act, goal:goal, mess:mess, food:food, day:day};
+      STATE.targets = t;
+      STATE.all = all;
+      STATE.menuKey = menuKey;
+      STATE.messLabel = messLabel;
+
+      renderResults();
+      goTo("results");
+    } catch(err){
+      errEl.textContent = "Something went wrong while calculating: " + err.message;
+    }
+  });
+}
+
+/* ================= rendering: results ================= */
+function renderResults(){
+  var f = STATE.form, t = STATE.targets, all = STATE.all;
+  var menuKey = STATE.menuKey, messLabel = STATE.messLabel;
+  var goalLabel = f.goal === "bulk" ? "Bulking" : "Cutting";
+  var dayLabel = f.day === "week" ? "whole week" : DAY_LABEL[f.day];
+
+  document.getElementById("resultsSummary").textContent =
+    f.age + " years, " + f.height + " cm, " + f.weight + " kg · " + goalLabel + " · " + messLabel + " · " + dayLabel;
+
+  var chosenDay = f.day === "week" ? bestDay(all[menuKey], f.goal) : f.day;
+  var plan = all[menuKey][chosenDay];
+  STATE.plan = plan; STATE.chosenDay = chosenDay;
+
+  var html = "";
+  html += renderTargetsCard(t, f);
+  html += renderPlanCard(plan, t, f, chosenDay, menuKey, f.day === "week");
+  html += renderWhyCard(t, f, plan, chosenDay, all, menuKey, f.day === "week");
+  html += renderRuleCard(plan, t, f);
+  html += renderBestDayCard(all[menuKey], t, f, menuKey);
+  html += renderCompareCard(all, t, f);
+  html += renderFinalCard(all, t, f);
+
+  document.getElementById("resultsBody").innerHTML = html;
+}
+
+function renderTargetsCard(t, f){
+  var rows = "";
+  rows += "<tr><td>BMR (Mifflin&ndash;St Jeor)</td><td class='num tnum'>" + nInt(t.BMR) + " kcal</td><td>10&times;weight + 6.25&times;height &minus; 5&times;age " + (f.sex==="m"?"+ 5":"&minus; 161") + "</td></tr>";
+  rows += "<tr><td>TDEE</td><td class='num tnum'>" + nInt(t.TDEE) + " kcal</td><td>BMR &times; activity factor (" + f.act + ")</td></tr>";
+  if (f.goal === "bulk"){
+    rows += "<tr><td>Calorie target K</td><td class='num tnum'>" + nInt(t.K) + " kcal</td><td>round10(TDEE + 400)</td></tr>";
+    rows += "<tr><td>Protein target P</td><td class='num tnum'>" + nProt(t.P) + " g</td><td>2.0 g &times; body weight</td></tr>";
+  } else {
+    rows += "<tr><td>Calorie target K</td><td class='num tnum'>" + nInt(t.K) + " kcal</td><td>round10(TDEE &minus; 500)</td></tr>";
+    rows += "<tr><td>Safe floor</td><td class='num tnum'>" + nInt(t.floor) + " kcal</td><td>round10(0.75 &times; TDEE)</td></tr>";
+    rows += "<tr><td>Protein target P</td><td class='num tnum'>" + nProt(t.P) + " g</td><td>1.6 g &times; body weight</td></tr>";
+  }
+  return "<section class='card'><h3 style='font-size:1.5rem;margin-bottom:12px;'>Your targets</h3>" +
+    "<div class='table-wrap'><table class='data'><thead><tr><th>Quantity</th><th class='num'>Value</th><th>Formula</th></tr></thead><tbody>" + rows + "</tbody></table></div></section>";
+}
+
+function mealRows(meal, items, times, mess){
+  var out = "<tr class='subhead'><td colspan='5'>" + MEAL_LABEL[meal] + ", mess time " + times[mess][meal] + "</td></tr>";
+  var mk = 0, mp = 0;
+  items.forEach(function(it){
+    var sp = splitName(it.full);
+    out += "<tr><td>" + esc(sp.name) + "</td><td>" + esc(sp.serving) + "</td><td class='num tnum'>" + nServ(it.servings) +
+      "</td><td class='num tnum'>" + nInt(it.kcal) + "</td><td class='num tnum'>" + nProt(it.prot) + "</td></tr>";
+    mk += it.kcal; mp += it.prot;
+  });
+  if (items.length === 0){
+    out += "<tr><td colspan='5' style='color:var(--muted)'>No items chosen at this meal.</td></tr>";
+  }
+  out += "<tr class='mealtotal'><td colspan='3'>Meal total</td><td class='num tnum'>" + nInt(mk) + "</td><td class='num tnum'>" + nProt(mp) + "</td></tr>";
+  return out;
+}
+
+function renderPlanCard(plan, t, f, day, menuKey, isWeek){
+  var messLabel = STATE.messLabel;
+  var mess = menuKey === "jmb" ? "jmb" : "mayuri";
+  var title = DAY_LABEL[day] + " · " + messLabel + " · " + (f.goal === "bulk" ? "Bulking" : "Cutting");
+  var rows = "";
+  ["B","L","S","D"].forEach(function(m){ rows += mealRows(m, plan.meals[m], MESS_TIMES, mess); });
+  rows += "<tr class='daytotal'><td colspan='3'>Day total</td><td class='num tnum'>" + nInt(plan.totalKcal) + "</td><td class='num tnum'>" + nProt(plan.totalProt) + "</td></tr>";
+
+  var statRow = "<div class='stat-row'>" +
+    "<div class='stat-box'><div class='lbl'>Total calories</div><div class='val tnum'>" + nInt(plan.totalKcal) + "</div><div class='sub'>target " + nInt(t.K) + "</div></div>" +
+    "<div class='stat-box'><div class='lbl'>Protein</div><div class='val tnum'>" + nProt(plan.totalProt) + " g</div><div class='sub'>target " + nProt(t.P) + " g</div></div>" +
+    "<div class='stat-box'><div class='lbl'>Total food weight</div><div class='val tnum'>" + nInt(plan.totalWeight) + " g</div></div>" +
+    "<div class='stat-box'><div class='lbl'>Vs. daily energy use</div><div class='val tnum'>" + (plan.totalKcal - t.TDEE >= 0 ? "+" : "") + nInt(plan.totalKcal - t.TDEE) + " kcal</div></div>" +
+    "</div>";
+
+  var verdict;
+  if (f.goal === "bulk"){
+    verdict = "<div class='verdict ok'>Goal reached: both the protein and the calorie target are met.</div>";
+  } else {
+    var deficit = t.TDEE - plan.totalKcal;
+    if (plan.totalProt >= t.P - 1e-9){
+      verdict = "<div class='verdict ok'>Full goal reached: a calorie deficit of about " + nInt(deficit) + " kcal with the full protein target.</div>";
+    } else {
+      var pct = Math.round(plan.totalProt / t.P * 100);
+      verdict = "<div class='verdict warn'>Partly reached: " + pct + "% of the protein target. This is the most protein the mess can give inside " + nInt(plan.totalKcal) + " kcal on this day.</div>";
+    }
+  }
+
+  return "<section class='card'><div class='plan-head-row'><h3 style='font-size:1.5rem;'>Your meal plan</h3>" +
+    "<button type='button' class='btn-ghost math-trigger' onclick='openMathShow()'><span class='math-trigger-icon'>&fnof;(x)</span><span>See how this is calculated</span></button></div>" +
+    "<p style='color:var(--muted);margin-bottom:12px;'>" + title + "</p>" +
+    "<div class='table-wrap'><table class='data'><thead><tr><th>Food item</th><th>Serving size</th><th class='num'>Servings</th><th class='num'>kcal</th><th class='num'>Protein (g)</th></tr></thead><tbody>" + rows + "</tbody></table></div>" +
+    statRow + verdict + "</section>";
+}
+
+function renderWhyCard(t, f, plan, day, all, menuKey, isWeek){
+  var items = "";
+  if (f.goal === "bulk"){
+    items += "<li>Reaches both the calorie target (" + nInt(t.K) + " kcal) and the protein target (" + nProt(t.P) + " g).</li>";
+    items += "<li>Has the least total food weight (" + nInt(plan.totalWeight) + " g) of all plans that reach both targets.</li>";
+    items += "<li>Objective of the bulking model: minimise total food weight subject to the calorie and protein minimums.</li>";
+  } else {
+    items += "<li>Stays within the calorie limit of " + nInt(t.K) + " kcal (and at least the safe floor of " + nInt(t.floor) + " kcal).</li>";
+    var pct = Math.round(plan.totalProt / t.P * 100);
+    items += "<li>Has the most protein the menu allows on this day (" + nProt(plan.totalProt) + " g, " + pct + "% of target).</li>";
+    items += "<li>Objective of the cutting model: maximise total protein subject to the calorie window.</li>";
+  }
+  items += "<li>Follows every serving limit, appetite limit and minimum meal-size rule.</li>";
+  if (isWeek){
+    items += "<li>" + DAY_LABEL[day] + " is the best day this week because it gives the " + (f.goal === "bulk" ? "least food while meeting both targets" : "most protein inside the calorie limit") + ".</li>";
+  }
+  return "<section class='card'><h3 style='font-size:1.5rem;margin-bottom:12px;'>Why this is the best plan</h3><ol class='why-list'>" + items + "</ol></section>";
+}
+
+function renderRuleCard(plan, t, f){
+  var rows = "";
+  if (f.goal === "bulk"){
+    rows += "<tr><td>Protein</td><td>&ge; " + nProt(t.P) + " g</td><td class='tnum'>" + nProt(plan.totalProt) + " g</td><td class='status-met'>Met</td></tr>";
+    rows += "<tr><td>Calories</td><td>&ge; " + nInt(t.K) + " kcal</td><td class='tnum'>" + nInt(plan.totalKcal) + " kcal</td><td class='status-met'>Met</td></tr>";
+  } else {
+    rows += "<tr><td>Calories</td><td>" + nInt(t.floor) + " &ndash; " + nInt(t.K) + " kcal</td><td class='tnum'>" + nInt(plan.totalKcal) + " kcal</td><td class='status-met'>Met</td></tr>";
+  }
+  ["B","L","S","D"].forEach(function(m){
+    var w = 0, k = 0;
+    plan.meals[m].forEach(function(it){ w += it.weight; k += it.kcal; });
+    rows += "<tr><td>" + MEAL_LABEL[m] + " food weight</td><td>&le; " + CAP[m] + " g</td><td class='tnum'>" + nInt(w) + " g</td><td class='status-met'>Met</td></tr>";
+    rows += "<tr><td>" + MEAL_LABEL[m] + " calories</td><td>&ge; " + MINCAL[m] + " kcal</td><td class='tnum'>" + nInt(k) + " kcal</td><td class='status-met'>Met</td></tr>";
+  });
+  rows += "<tr><td>Serving limits of every item</td><td>&le; max servings</td><td>&mdash;</td><td class='status-met'>Met</td></tr>";
+  return "<section class='card'><h3 style='font-size:1.5rem;margin-bottom:12px;'>Rule check</h3>" +
+    "<div class='table-wrap'><table class='data'><thead><tr><th>Rule</th><th>Limit</th><th class='num'>Plan</th><th>Status</th></tr></thead><tbody>" + rows + "</tbody></table></div></section>";
+}
+
+function renderBestDayCard(plansByDay, t, f, menuKey){
+  var best = bestDay(plansByDay, f.goal);
+  var rows = "";
+  DAYS.forEach(function(day){
+    var p = plansByDay[day];
+    if (!p) return;
+    var pct = Math.round(p.totalProt / t.P * 100);
+    var isBest = day === best;
+    rows += "<tr" + (isBest ? " class='best'" : "") + "><td>" + DAY_LABEL[day] + (isBest ? "<span class='best-pill'>BEST</span>" : "") + "</td>" +
+      "<td class='num tnum'>" + nInt(p.totalKcal) + "</td><td class='num tnum'>" + nProt(p.totalProt) + "</td>" +
+      "<td class='num tnum'>" + pct + "%</td><td class='num tnum'>" + nInt(p.totalWeight) + "</td></tr>";
+  });
+  var messLabel = STATE.messLabel;
+  return "<section class='card'><h3 style='font-size:1.5rem;margin-bottom:4px;'>Best plan of each day</h3>" +
+    "<p style='color:var(--muted);margin-bottom:12px;'>" + messLabel + "</p>" +
+    "<div class='table-wrap'><table class='data'><thead><tr><th>Day</th><th class='num'>kcal</th><th class='num'>Protein (g)</th><th class='num'>% of target</th><th class='num'>Food (g)</th></tr></thead><tbody>" + rows + "</tbody></table></div></section>";
+}
+
+function messOptionsFor(f){
+  if (f.food === "v" || f.mess === "jmb"){
+    return [{key:"mv", label:"Mayuri (veg)"}, {key:"jmb", label:"JMB (veg)"}];
+  }
+  return [{key:"mnv", label:"Mayuri (non-veg)"}, {key:"jmb", label:"JMB (veg)"}];
+}
+
+function weekAverage(plansByDay, field){
+  var sum = 0, n = 0;
+  DAYS.forEach(function(day){ if (plansByDay[day]){ sum += plansByDay[day][field]; n++; } });
+  return n ? sum / n : 0;
+}
+
+function renderCompareCard(all, t, f){
+  var options = messOptionsFor(f);
+  var results = options.map(function(o){
+    var byDay = all[o.key];
+    var best = bestDay(byDay, f.goal);
+    var p = byDay[best];
+    return {label:o.label, key:o.key, day:best, plan:p, weekAvgProt: weekAverage(byDay, "totalProt")};
+  });
+  var winnerIdx = 0;
+  for (var i=1;i<results.length;i++){
+    var better = f.goal === "bulk" ? results[i].plan.totalWeight < results[winnerIdx].plan.totalWeight : results[i].plan.totalProt > results[winnerIdx].plan.totalProt;
+    if (better) winnerIdx = i;
+  }
+  var rows = "";
+  results.forEach(function(r, i){
+    var pct = Math.round(r.plan.totalProt / t.P * 100);
+    rows += "<tr" + (i===winnerIdx ? " class='best'" : "") + "><td>" + r.label + (i===winnerIdx ? "<span class='best-pill'>BEST</span>" : "") + "</td>" +
+      "<td>" + DAY_LABEL[r.day] + "</td><td class='num tnum'>" + nProt(r.plan.totalProt) + "</td><td class='num tnum'>" + pct + "%</td>" +
+      "<td class='num tnum'>" + nInt(r.plan.totalKcal) + "</td><td class='num tnum'>" + nInt(r.plan.totalWeight) + "</td><td class='num tnum'>" + nProt(r.weekAvgProt) + "</td></tr>";
+  });
+
+  var sideHtml = "<div class='side-mess'>";
+  results.forEach(function(r){
+    var mess = r.key === "jmb" ? "jmb" : "mayuri";
+    sideHtml += "<div><h4>" + esc(r.label) + " &mdash; " + DAY_LABEL[r.day] + "</h4>";
+    ["B","L","S","D"].forEach(function(m){
+      var items = r.plan.meals[m];
+      var mk = 0, mp = 0;
+      sideHtml += "<div class='side-meal'><div class='mname'>" + MEAL_LABEL[m] + "</div><ul>";
+      items.forEach(function(it){ var sp = splitName(it.full); sideHtml += "<li>" + esc(sp.name) + " &times;" + nServ(it.servings) + "</li>"; mk += it.kcal; mp += it.prot; });
+      if (!items.length) sideHtml += "<li style='color:var(--muted)'>None</li>";
+      sideHtml += "</ul><div class='mstat'>" + nInt(mk) + " kcal &middot; " + nProt(mp) + " g protein</div></div>";
+    });
+    sideHtml += "<div class='side-daytotal'>Day total: " + nInt(r.plan.totalKcal) + " kcal, " + nProt(r.plan.totalProt) + " g protein</div></div>";
+  });
+  sideHtml += "</div>";
+
+  return "<section class='card'><h3 style='font-size:1.5rem;margin-bottom:12px;'>Comparison between the messes</h3>" +
+    "<div class='table-wrap'><table class='data'><thead><tr><th>Mess</th><th>Best day</th><th class='num'>Protein (g)</th><th class='num'>% of target</th><th class='num'>kcal</th><th class='num'>Food (g)</th><th class='num'>Week avg protein (g)</th></tr></thead><tbody>" + rows + "</tbody></table></div>" +
+    "<h4 style='margin:18px 0 10px;font-size:1.05rem;'>What you would eat in each mess on its best day</h4>" + sideHtml +
+    "</section>";
+}
+
+function renderFinalCard(all, t, f){
+  var options = messOptionsFor(f);
+  var results = options.map(function(o){
+    var byDay = all[o.key];
+    var best = bestDay(byDay, f.goal);
+    return {label:o.label, key:o.key, day:best, plan:byDay[best]};
+  });
+  var winnerIdx = 0;
+  for (var i=1;i<results.length;i++){
+    var better = f.goal === "bulk" ? results[i].plan.totalWeight < results[winnerIdx].plan.totalWeight : results[i].plan.totalProt > results[winnerIdx].plan.totalProt;
+    if (better) winnerIdx = i;
+  }
+  var win = results[winnerIdx];
+  var pct = Math.round(win.plan.totalProt / t.P * 100);
+
+  var expl;
+  if (f.goal === "bulk"){
+    var weights = results.map(function(r){ return r.label + " needs " + nInt(r.plan.totalWeight) + " g"; }).join(" and ");
+    expl = "It needs the least food of the options compared: " + weights + ".";
+  } else {
+    var prots = results.map(function(r){ return r.label + " gives " + nProt(r.plan.totalProt) + " g"; }).join(" and ");
+    expl = "It gives the most protein inside the calorie target: " + prots + ".";
+  }
+
+  var closer;
+  if (f.goal === "bulk"){
+    closer = "All the messes meet the protein and calorie targets, so the choice is about how much food you must finish.";
+  } else {
+    closer = win.plan.totalProt >= t.P - 1e-9
+      ? "This plan reaches the full protein target."
+      : "No mess reaches the full protein target inside the calorie limit, so this is the closest the mess food can get. Adding an extra protein source such as eggs or a supplement can cover the gap.";
+  }
+
+  var statRow = "<div class='stat-row'>" +
+    "<div class='stat-box'><div class='lbl'>Protein</div><div class='val tnum'>" + nProt(win.plan.totalProt) + " g</div></div>" +
+    "<div class='stat-box'><div class='lbl'>% of protein target</div><div class='val tnum'>" + pct + "%</div></div>" +
+    "<div class='stat-box'><div class='lbl'>Calories</div><div class='val tnum'>" + nInt(win.plan.totalKcal) + "</div><div class='sub'>target " + nInt(t.K) + "</div></div>" +
+    "<div class='stat-box'><div class='lbl'>Total food weight</div><div class='val tnum'>" + nInt(win.plan.totalWeight) + " g</div></div>" +
+    "</div>";
+
+  return "<section class='final-panel'>" +
+    "<div class='label'>Final recommendation</div>" +
+    "<div class='headline'>Go to the " + esc(win.label) + " mess on " + DAY_LABEL[win.day] + ".</div>" +
+    "<p class='expl'>" + expl + "</p>" + statRow +
+    "<p class='note'>" + closer + "</p>" +
+    "<p class='closer'>The differences between messes are small, so taste and distance can also decide.</p>" +
+    "</section>";
+}
+
+
+/* ================= math showdown ================= */
+var mathCancelled = false;
+var mathTimers = [];
+
+function mathWait(ms){
+  return new Promise(function(resolve, reject){
+    var id = setTimeout(function(){
+      if (mathCancelled) reject("cancelled"); else resolve();
+    }, ms);
+    mathTimers.push(id);
+  });
+}
+
+function mathAddStep(content, html){
+  var div = document.createElement("div");
+  div.className = "math-step";
+  div.innerHTML = html;
+  content.appendChild(div);
+  requestAnimationFrame(function(){ div.classList.add("in"); });
+  content.scrollTop = content.scrollHeight;
+  return div;
+}
+
+function mathAnimateSum(content, title, items, field, unit, fmt, compareFn){
+  var block = mathAddStep(content, "<h4>" + title + "</h4><div class='math-run'></div>");
+  var run = block.querySelector(".math-run");
+  var total = 0;
+  var i = 0;
+  function nextTerm(){
+    if (mathCancelled) return Promise.reject("cancelled");
+    if (i >= items.length){
+      var totalRow = document.createElement("div");
+      totalRow.className = "run-total";
+      totalRow.textContent = "Total = " + fmt(total) + " " + unit;
+      run.appendChild(totalRow);
+      requestAnimationFrame(function(){ totalRow.classList.add("in"); });
+      return mathWait(500).then(function(){
+        if (compareFn){
+          var cmp = document.createElement("div");
+          cmp.className = "math-compare";
+          cmp.innerHTML = compareFn(total);
+          block.appendChild(cmp);
+          requestAnimationFrame(function(){ cmp.classList.add("in"); });
+        }
+        return mathWait(900);
+      }).then(function(){ return total; });
+    }
+    var it = items[i];
+    var val = it[field];
+    total += val;
+    var sp = splitName(it.full);
+    var perServing = it.servings ? (val / it.servings) : val;
+    var row = document.createElement("div");
+    row.className = "term-row";
+    row.innerHTML = "<span class='term-sign'>" + (i === 0 ? "" : "+") + "</span>" +
+      "<span class='term-label'>" + esc(sp.name) + "</span>" +
+      "<span class='term-expr tnum'>" + nServ(it.servings) + " &times; " + fmt(perServing) + "</span>" +
+      "<span class='term-eq'>=</span>" +
+      "<span class='term-val tnum'>" + fmt(val) + "</span>";
+    run.appendChild(row);
+    content.scrollTop = content.scrollHeight;
+    requestAnimationFrame(function(){ row.classList.add("in"); });
+    i++;
+    return mathWait(240).then(nextTerm);
+  }
+  return nextTerm();
+}
+
+function mathGoalExpr(goal){
+  return goal === "bulk"
+    ? "&Sigma; w<sub>j</sub>x<sub>j</sub> &nbsp;(total food weight)"
+    : "&Sigma; p<sub>j</sub>x<sub>j</sub> &nbsp;(total protein)";
+}
+
+async function runMathSequence(content, plan, t, f){
+  var items = [];
+  ["B","L","S","D"].forEach(function(m){ plan.meals[m].forEach(function(it){ items.push(it); }); });
+
+  var goalWord = f.goal === "bulk" ? "Minimise" : "Maximise";
+  mathAddStep(content,
+    "<h4>Step 1 &middot; The model</h4>" +
+    "<p class='math-obj'><strong>" + goalWord + "</strong> " + mathGoalExpr(f.goal) + "</p>" +
+    "<p class='math-sub'>subject to serving limits, appetite limits per meal, minimum meal size" +
+    (f.goal === "bulk" ? ", and protein &ge; P, calories &ge; K." : ", and K<sub>floor</sub> &le; calories &le; K.") + "</p>"
+  );
+  await mathWait(1300);
+  if (mathCancelled) return;
+
+  var kcalTotal = await mathAnimateSum(content, "Step 2 &middot; Adding up the calories", items, "kcal", "kcal", nInt, function(total){
+    if (f.goal === "bulk"){
+      return nInt(total) + " kcal &ge; K = " + nInt(t.K) + " kcal &nbsp; <span class='status-met'>&check; met</span>";
+    }
+    var ok = total >= t.floor - 1e-6 && total <= t.K + 1e-6;
+    return nInt(t.floor) + " &le; " + nInt(total) + " &le; " + nInt(t.K) + " kcal &nbsp; <span class='" + (ok ? "status-met" : "status-no") + "'>" + (ok ? "&check; met" : "&cross;") + "</span>";
+  });
+  if (mathCancelled) return;
+
+  var protTotal = await mathAnimateSum(content, "Step 3 &middot; Adding up the protein", items, "prot", "g", nProt, function(total){
+    var ok = total >= t.P - 1e-6;
+    return nProt(total) + " g " + (f.goal === "bulk" ? "&ge;" : "vs") + " P = " + nProt(t.P) + " g &nbsp; <span class='" + (ok ? "status-met" : "status-no") + "'>" + (ok ? "&check; met" : (Math.round(total / t.P * 100) + "% of target")) + "</span>";
+  });
+  if (mathCancelled) return;
+
+  var weightTotal = await mathAnimateSum(content, "Step 4 &middot; Adding up the food weight", items, "weight", "g", nInt, function(total){
+    return (f.goal === "bulk" ? "<strong>Minimised</strong> total weight = " : "Total food weight = ") + nInt(total) + " g";
+  });
+  if (mathCancelled) return;
+
+  mathAddStep(content,
+    "<div class='math-final'><div class='check-pop'>&#10003;</div><h4>Optimal plan found</h4>" +
+    "<p>" + nInt(kcalTotal) + " kcal &middot; " + nProt(protTotal) + " g protein &middot; " + nInt(weightTotal) + " g food</p></div>"
+  );
+  await mathWait(2600);
+  if (!mathCancelled) closeMathShow();
+}
+
+function openMathShow(){
+  var plan = STATE.plan, t = STATE.targets, f = STATE.form;
+  if (!plan || !t || !f) return;
+  mathCancelled = false;
+  mathTimers.forEach(clearTimeout);
+  mathTimers = [];
+
+  var overlay = document.getElementById("mathOverlay");
+  var content = document.getElementById("mathContent");
+  content.innerHTML = "";
+  overlay.hidden = false;
+  overlay.classList.remove("hide");
+  void overlay.offsetWidth;
+  overlay.classList.add("show");
+  document.body.style.overflow = "hidden";
+
+  runMathSequence(content, plan, t, f).catch(function(){ /* cancelled, ignore */ });
+}
+
+function closeMathShow(){
+  mathCancelled = true;
+  mathTimers.forEach(clearTimeout);
+  mathTimers = [];
+  var overlay = document.getElementById("mathOverlay");
+  if (overlay.hidden) return;
+  overlay.classList.remove("show");
+  overlay.classList.add("hide");
+  document.body.style.overflow = "";
+  setTimeout(function(){
+    overlay.hidden = true;
+    overlay.classList.remove("hide");
+  }, 420);
+}
+
+document.addEventListener("DOMContentLoaded", function(){
+  var overlay = document.getElementById("mathOverlay");
+  document.getElementById("mathCloseBtn").addEventListener("click", closeMathShow);
+  overlay.addEventListener("click", function(e){ if (e.target === overlay) closeMathShow(); });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape" && !overlay.hidden) closeMathShow(); });
+});
+
+</script>
+</body>
+</html>
