@@ -10,6 +10,36 @@ Given a student's age, height, weight, activity level, and goal (bulking or cutt
 2. Solves a Linear Programming model over the week's actual hostel mess menus to generate the meal plan that best meets those targets — minimizing total food intake for bulking, maximizing protein for cutting.
 3. Compares messes and days, and recommends the best option.
 
+## Features
+
+**Landing page**
+![Landing page](screenshots/01-home.jpg)
+Custom icon animations — a filling progress ring, bouncing bars, a spinning dumbbell — replace static imagery to hint at "calculation in progress" before the user does anything.
+
+**Guided input form**
+![Planner form](screenshots/02-planner-form.jpg)
+One form drives the whole model: body stats, activity level, goal, mess, and diet type.
+
+**Smart constraint handling**
+![JMB forces veg](screenshots/03-jmb-veg-lock.png)
+Selecting the JMB mess auto-locks diet to Veg (JMB is vegetarian-only) and explains why — an invalid state is prevented, not just flagged after the fact.
+
+**Transparent targets**
+![Targets](screenshots/04-results-targets.jpg)
+BMR, TDEE, and the calorie/protein targets are shown next to their exact formulas, not just as numbers.
+
+**Readable optimization output**
+![Meal plan table](screenshots/05-meal-plan-table.jpg)
+The LP solver's raw output is rendered as an actual mess timetable — items, servings, and running totals per meal.
+
+**"See how this is calculated" — the core feature**
+![Math showdown](screenshots/06-math-showdown.jpg)
+A button opens an animated, step-by-step replay of the real LP solve for that plan: each food item flies in as `servings × value = contribution`, the running total builds live, and it ends in a ✓/✗ check against the target — turning an abstract optimization result into something visual and explorable.
+
+**Comparison and final recommendation**
+![Final recommendation](screenshots/07-final-recommendation.jpg)
+Every mess/day combination is solved and ranked, with the winning choice highlighted and explained in plain language.
+
 ## Contents
 
 | File | Description |
